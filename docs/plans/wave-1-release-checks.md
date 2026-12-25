@@ -44,8 +44,8 @@ The wave-1 suites ran green from this worktree: `coreJVM/test` 450 passed, `cats
   terminal stdin are not covered by `CliAcceptanceSuite`), #52 whether a sixth published artifact
   (a shared file-identity module) is wanted, #64 adding `changes` to the ruleset's required checks
   (the docs-only path list already covers everything the build reads, `docs/**` included), and the
-  return of merges behind review once the first release is out (the commit-named entry 803a770,
-  not a PR). The symlink alias-or-target-name question is no longer open: it is a documented
+  return of merges behind review (the commit-named entry 803a770, not a PR; done 2026-12-25, the
+  ruleset's admin bypass remains). The symlink alias-or-target-name question is no longer open: it is a documented
   limitation with an invitation to open an issue (see [limitations](../limitations.md)).
 - **The site and the playground** (#16, #30, #32, #40, #42, #55, #57, #66, #67, #69, #71) are
   wave 2 or later: nothing there is on the JVM artifacts' path.

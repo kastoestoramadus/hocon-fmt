@@ -138,8 +138,8 @@ Details and the reasons behind them: [docs/architecture.md](docs/architecture.md
   Builds share nothing: publish to a private Maven repository (`-Dmaven.repo.local=<task dir>/m2`,
   which sbt `publishM2` and Gradle `mavenLocal` honour), since a shared `~/.m2` lets one branch's
   snapshot break another's tests. Run `scripts/fetch-sconfig-fork.sh` before `sbt test`.
-- Until the first release, a PR is merged as soon as its CI is green; its review runs alongside,
-  and what the review finds goes into a new PR, not into the reviewed one. Code reaches `main`
+- Until the first release, a PR is merged when its CI is green and a reviewer of another model
+  family passed its last commit; what the review finds is fixed in that PR. Code reaches `main`
   only through a PR; a direct push is for trifles (docs, typos) and for repairing a broken `main`.
 - A review settles each claim by running it. To show a test protects something, break the code
   it guards, run the test, see it fail, revert, and quote both runs. A reviewer comes from a
