@@ -108,8 +108,7 @@ Keep binaries out of Git and retain the Scastie fallback with an explanation whe
 
 ## After the release
 
-- Process: review before merge (rewrite the bullet in AGENTS.md, entry "direct push" 2026-10-09)
-  and remove the ruleset's admin bypass (`Protect main`, id 24052551, `bypass_actors: []`).
+- Process: remove the ruleset's admin bypass (`Protect main`, id 24052551, `bypass_actors: []`).
   The owner changes the ruleset.
 - Distribution from [ideas](../ideas.md): Homebrew, coursier, Docker, GitHub Action.
 - Native CLI: one segfault (exit -11) on a run over 99 files, 20 repeats clean. Watch.
