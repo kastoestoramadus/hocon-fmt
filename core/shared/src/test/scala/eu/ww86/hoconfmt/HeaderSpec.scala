@@ -21,9 +21,15 @@ class HeaderSpec extends munit.FunSuite with HoconTestSupport {
     ("comments only, a blank line after", "# only\n\n", "# only\n"),
     ("blank lines only before the first field", "\n\na = 1\n", "a = 1\n"),
     ("a braced root keeps its braces", "# head\n\n{ a : 1 }\n", "# head\n\n{ a = 1 }\n"),
+    ("an empty braced root", "# head\n\n{}\n", "# head\n\n{}\n"),
+    ("a comment in an empty braced root", "# head\n\n{ # c\n}\n", "# head\n\n{ # c\n}\n"),
+    ("a header of several lines", "# one\n  # two\n\n\napp {\nname = x\n}\n", "# one\n# two\n\napp.name = x\n"),
     ("an array root", "# head\n\n[1,2]\n", "# head\n\n[1, 2]\n"),
     ("an include", "# head\n\n# why\ninclude \"x.conf\"\na : 1\n", "# head\n\n# why\ninclude \"x.conf\"\na = 1\n"),
     ("a byte order mark", "\ufeff# head\n\na : 1\n", "# head\n\na = 1\n"),
+    ("a byte order mark after the header", "# head\n\n\ufeffa : 1\n", "# head\n\na = 1\n"),
+    // sconfig keeps the carriage return of a comment: see SconfigDefectsSpec
+    ("CRLF line endings", "# head\r\n\r\na : 1\r\n", "# head\r\n\na = 1\n"),
     ("HOCON syntax in a comment", "# ${x} \"\"\" { [\n\na : 1\n", "# ${x} \"\"\" { [\n\na = 1\n")
   )
 
