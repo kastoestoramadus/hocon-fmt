@@ -48,10 +48,7 @@ Each definition costs its squared flattened path length, including array element
 Strings and comments do not consume these budgets. This bounds report key-path work; sconfig
 parsing and input-byte costs remain separate limitations.
 
-1. A [preserved preamble](#the-preserved-preamble) is taken first: the leading block of comments
-   and blank lines is kept verbatim and stands in for the parse as blank lines, one per line, so
-   every line number stays the file's own and the block is put back in front of the formatted body.
-2. sconfig's syntax-preserving document engine renders the body: `ConfigDocumentFactory` parses
+1. sconfig's syntax-preserving document engine renders the body: `ConfigDocumentFactory` parses
    the text and formats the tree with the `FormatOptions` asked for — the default style (`=`), or
    what the caller, the CLI's flags over a `.hocon-fmt.conf`, requested. The engine keeps every
    statement as written — duplicate definitions, `+=`, substitutions, comments and `include`
@@ -59,7 +56,7 @@ parsing and input-byte costs remain separate limitations.
    engine, a resolving parse could not carry an include, so each statement was swapped for a
    placeholder field and restored after the render; see
    [include statements](#include-statements) for what remains of that.)
-3. The restored output must be encodable as UTF-8: an unpaired UTF-16 surrogate is replaced
+2. The output must be encodable as UTF-8: an unpaired UTF-16 surrogate is replaced
    when encoded. The result is also refused unless a second pass reproduces it. Output that cannot
    survive encoding or parse again is `Refusal.BrokenOutput`; output that changes again is
    `Refusal.UnstableOutput`. Input
@@ -67,11 +64,11 @@ parsing and input-byte costs remain separate limitations.
    because it judges sconfig's mis-renderings wholesale:
    an unresolved merge renders as a banner of comments nobody wrote, and that banner growing on
    every pass is the sharper reason to refuse the file than the comments it invented.
-4. The output's comment multiset must be the source's, exactly: a comment dropped or printed twice
+3. The output's comment multiset must be the source's, exactly: a comment dropped or printed twice
    is `Refusal.LostComment`. A difference alone would miss the second kind — sconfig's `+=`
    desugaring copies the comment of the appended field onto both halves of the expansion — and a
    comment nobody wrote is as much a change to the file as a lost one.
-5. The include statements must come back, spelled the same up to whitespace and where the source
+4. The include statements must come back, spelled the same up to whitespace and where the source
    put them (`Refusal.LostInclude`, `Refusal.MovedInclude`). The engine writes include statements
    itself, so the check is the order itself: the statements, whitespace collapsed, must appear in
    the output as many times and in the order the source gave them. One locator scan
@@ -184,50 +181,11 @@ formatter mechanism: the site's resolve view masks includes with a stand-in of i
 display. Its reserved-name judgement went with the comment carrier (task 1174). `Refusal.ReservedName`
 stays on the wire; the core's formatter no longer produces it.
 
-## The preserved preamble
-
-The commonest refusal in real files is a licence header or a banner: a block of comments that a
-blank line separates from the field below, which sconfig drops (see
-[limitations](limitations.md#the-preserved-preamble)). `Preamble` finds the block a file opens
-with, and `HoconFormatter` takes it verbatim before anything is parsed, replacing it in the text
-the parse reads with blank lines, one per line. Comments and blank lines are both non-tokens, so
-the parse, the rendering and every origin line of the body are the ones the file itself would give:
-a refusal that names a line names the file's own, and a duplicate-report finding names the lines
-a user can find. What is returned is the preamble put back in front of the formatted body, so the
-block keeps its marker, spacing and blank lines while the body takes every normalisation.
-
-`Preamble` reads only the lines the file opens with, and reads them from their own first
-characters: no string can be open before the first line of content, so a `#` or `//` that opens a
-line there really opens a comment, and the scan stops at the first line that is neither blank nor a
-comment. A large file pays for its header and no more.
-
-The rule, and what it deliberately leaves out: the preamble is the run of blank and comment-only
-lines the file opens with, less the comment block directly above the first line of the body — that
-block is what the parse attaches to the field below it, and taking it would move it. What is left
-must hold a comment: a file that opens with blank lines only has no preamble, and a file of
-comments only has no body to format. Nothing of the preamble is parsed or restored, so nothing of
-it can be mistaken for a placeholder, and an `include` in a comment is no directive to carry.
-(The masking retirement in 2026-10-24 also retired the source-level `__INCLUDE_` guard that once
-read the preamble: a comment spelling it — the review's `// __INCLUDE_0\n\na : 1` — formats to
-`// __INCLUDE_0\n\na = 1` with or without an include in the file, the engine keeping comments
-verbatim.)
-
-A BOM before the header stops this scan: `\ufeff# licence\n\na : 1\n` still refuses with
-`LostComment(licence)`, also with an include after the header. A BOM after the detached header and
-before the first field is accepted. A header before an empty root (`# head\n\n{}\n`) refuses
-with `UnstableOutput`: rendering leaves only the preamble, which becomes a comments-only input
-on the next pass. Comments-only input still refuses with `LostComment`. These boundaries of the
-preserved path leave refused files unwritten.
-
-The preamble path is the only mechanism that owns a detached leading block: the comment carrier
-that once rendered such a block on the page is gone (task 1174), so no switch turns the path off.
-
 ## Comments
 
-sconfig attaches a comment to the field below it. Comments the parse does not attach are the
-document engine's: it keeps the file as written, so a block above a blank line, before a closing
-brace or at the end of the file stays where it stands. A detached block at the top of the file is
-the [preserved preamble](#the-preserved-preamble), held byte for byte.
+The document engine keeps every comment where it stands: a header, a block above a blank line, one
+before a closing brace or at the end of the file. The whitespace around a comment is formatted like
+the rest of the file, the header's included.
 
 The page used to differ here: `coreSite` ran the core on a sconfig fork with the comment option
 (ekrich/sconfig#646, draft #647) and carried unattached blocks through a placeholder field

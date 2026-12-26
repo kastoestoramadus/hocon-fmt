@@ -231,67 +231,6 @@ string content and never counted. The count is the file's total, not one run's l
 cannot pad itself past the budget with interleaved content. The budget is ~100 KB of the cheapest
 input, far below what endangers a 512m heap and far above a real configuration's blank lines.
 
-## The preserved preamble
-
-A file that opens with a block of comments and blank lines, a blank line under the block and the
-first field after that, keeps the block **verbatim**: `HoconFormatter` takes it before anything is
-parsed and puts it back unchanged in front of the formatted body. Marker, spacing, blank lines and
-line endings are the file's own; the body is formatted as always. This is what the command line
-does about the commonest refusal in real files — 394 corpus files were refused for a lost comment,
-and most of them open with a licence, an SPDX line or a banner — and a file whose body already
-formats under such a header is `Verdict.AlreadyFormatted`: it is left exactly as it is, header and
-all.
-
-The rule is narrow, so that a block the parse needs never moves:
-
-- **The preamble is the run of blank and comment-only lines the file opens with, without the
-  comment block directly above the first line of the body.** That block is what the parse attaches
-  to the field below (`# section` in `# head\n\n# section\na = 1` stays with `a`); only the blocks
-  a blank line detaches are taken. Blank lines the file opens with are part of the preamble, so
-  they survive too, which they do not anywhere else.
-- **What is left must hold a comment.** A file that opens with blank lines only has no preamble:
-  the leading blank lines are dropped as before. A file of nothing but comments has no body to
-  format, so it has no preamble and is still refused.
-- **Nothing of the block is parsed or restored.** It cannot be mistaken for a placeholder, and an
-  `include` in a comment is no directive. (A source-level `__INCLUDE_` guard once read the file's
-  own text, preamble included, and refused a reserved spelling when the file held an include; the
-  masking retirement of 2026-10-24 took it away, and the review's `// __INCLUDE_0\n\na : 1`
-  formats to `// __INCLUDE_0\n\na = 1` with or without an include.)
-- **The body keeps every normalisation** listed under [intentional
-  normalisations](#intentional-normalisations): `//` becomes `#`, `:` becomes `=`, nested objects
-  are flattened, plain strings are unquoted, the body's line endings become `\n`. The preamble is
-  the part that keeps its spelling, and the body is the only part that changed before.
-
-What the preamble path does **not** cover, and what therefore still refuses as it always did: a
-comment that a blank line separates from the field below anywhere but at the top of the file; a
-comment at the end of the file or of an object; a comment before a closing brace; a block before
-the closing `]` or `)` of an array, where no field could stand. The lines such a refusal names are
-the file's own lines: the parse reads the preamble's lines as blank lines, one for one.
-
-A nonempty braced root's header is covered: the body is formatted from `{`, and the header stands
-before the flattened fields. An empty root is a boundary: `# head\n\n{}\n` refuses with
-`UnstableOutput`, because rendering leaves only the preamble and the next pass treats it as a
-comments-only document. Comments-only inputs still refuse with `LostComment`; no refused file is
-written.
-
-A UTF-8 BOM before the header is outside the preserved path: `\ufeff# licence\n\na : 1\n`
-refuses with `LostComment(licence)`, including when an include follows the header. This is an
-inherited safe refusal. A BOM after the detached header and before the first field is accepted.
-
-Measured on a 1,257-file corpus of 24 public repositories at pinned commits (2026-10-11, one
-`--check` run per file): refusals fall from 483 to 310, and 181 files format that were refused
-before — 8 of them already formatted, so nothing is written. Eight files that formatted before are
-refused now, each a comment on an appended field that the render prints twice; 73 stay refused with
-another kind (`broken-output` 38, `unstable-output` 35), their output not settling, which the second
-pass judges before the comment multiset. None of the 181 has a different comment multiset, each is a
-fixed point, and the 153 the Lightbend 1.4.5 oracle can resolve are unchanged (5 it cannot read, 23
-hold an include and are checked by the second pass alone).
-
-**The page and the command line are one formatter** (task 1174, owner decision 2026-10-31: no site
-users, the page follows the source order and the CLI): the playground runs the published core, so
-there is no input the page formats and the command line refuses, or the reverse. What the command
-line refuses above is what the page refuses.
-
 ## What the duplicate report does not claim
 
 The report says a key's earlier definition takes no effect; it says nothing where the earlier

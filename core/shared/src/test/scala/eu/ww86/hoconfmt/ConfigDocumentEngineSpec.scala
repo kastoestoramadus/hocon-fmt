@@ -3,7 +3,7 @@ package eu.ww86.hoconfmt
 /** The document-engine contract of `format`: sconfig's `ConfigDocument.format` (PR #655) formats
   * the text as written — duplicate definitions, `+=`, substitutions, numeric and quoted spelling,
   * include statements and comment spelling survive — while the wrapper keeps its own promises:
-  * the preamble bytes, the refusals, the fixed point and the option mapping.
+  * the refusals, the fixed point and the option mapping.
   *
   * Written before the engine switch (task 910): every expectation here is the document engine's
   * behaviour, so the suite is red against the resolving-render pipeline and green after it. Where
