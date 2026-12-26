@@ -97,36 +97,14 @@ object HoconFormatter {
       tweak: String => String
   ): Either[Refusal, String] = {
     val parse = origin.fold(parseOptions)(parseOptions.setOriginDescription)
-    val read  = reading(source)
     for {
-      pass <- formatOnce(read, parse, options, tweak)(Refusal.NotHocon(_))
-      text  = read.putBack(pass.text)
+      pass <- formatOnce(source, parse, options, tweak)(Refusal.NotHocon(_))
+      text  = pass.text
       _    <- secondPassAgrees(text, parse, options)
       _    <- commentsKept(source, text)
       _    <- includesKeptInPlace(pass)
     } yield text
   }
-
-  /** The source as the pipeline reads it: `source` is the file's own text, which the source-level
-    * checks read; `parsed` is what the parse and the include checks read; `putBack` returns the
-    * file's text with the formatted body. The two differ only through a preserved preamble.
-    */
-  private case class Reading(source: String, parsed: String, preamble: String) {
-    def putBack(body: String): String = preamble + body
-  }
-
-  /** A leading block sconfig would drop is taken verbatim and replaced, line for line, by blank
-    * lines: comments and blank lines are both non-tokens, so the body parses to the tree and the
-    * origin lines the file itself would give, and a refusal from the body names the file's lines.
-    *
-    * The document engine runs on both variants; the wrapper preserves the same preamble bytes
-    * even when the resolving parser can retain detached comments itself.
-    */
-  private def reading(source: String): Reading =
-    Preamble.split(source) match {
-      case Some(split) => Reading(source, split.blankLines + split.body, split.preamble)
-      case None        => Reading(source, source, "")
-    }
 
   /** What one round trip produced: the formatted text (the document engine writes include
     * statements itself, so nothing is put back) and the include statements of the source, in the
@@ -142,18 +120,18 @@ object HoconFormatter {
     * cannot parse: the input's fault on the first pass, the formatter's on the second.
     */
   private def formatOnce(
-      reading: Reading,
+      source: String,
       parse: ConfigParseOptions,
       options: FormatOptions,
       tweak: String => String = identity
   )(
       unreadable: String => Refusal
   ): Either[Refusal, Pass] = {
-    val statements = IncludeStatements.statements(reading.parsed)
+    val statements = IncludeStatements.statements(source)
     for {
-      document <- attempt(ConfigDocumentFactory.parseString(reading.parsed, parse))(unreadable)
+      document <- attempt(ConfigDocumentFactory.parseString(source, parse))(unreadable)
       rendered <- attempt(
-                    if (reading.parsed.trim.isEmpty) "" else document.format(formattingOptions(options)).render
+                    if (source.trim.isEmpty) "" else document.format(formattingOptions(options)).render
                   )(unreadable)
       // The engine writes the include statements themselves, and the survival check reads them
       // back with the same locator that read the source's.
@@ -205,15 +183,14 @@ object HoconFormatter {
       parse: ConfigParseOptions,
       options: FormatOptions
   ): Either[Refusal, Unit] = {
-    val read = reading(formatted)
     for {
       _ <- Either.cond(
              utf8Encodable(formatted),
              (),
              Refusal.BrokenOutput("an unpaired surrogate cannot be encoded as UTF-8")
            )
-      _ <- formatOnce(read, parse, options)(Refusal.BrokenOutput(_))
-             .filterOrElse(pass => read.putBack(pass.text) == formatted, Refusal.UnstableOutput)
+      _ <- formatOnce(formatted, parse, options)(Refusal.BrokenOutput(_))
+             .filterOrElse(pass => pass.text == formatted, Refusal.UnstableOutput)
     } yield ()
   }
 

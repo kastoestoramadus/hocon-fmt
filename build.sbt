@@ -188,9 +188,6 @@ lazy val core = crossProject(JVMPlatform, JSPlatform, NativePlatform)
   .in(file("core"))
   .settings(
     name := "hocon-fmt-core",
-    // Test-only shared sources (the preamble spec and the variant ledger).
-    Test / unmanagedSourceDirectories +=
-      (ThisBuild / baseDirectory).value / "core" / "default-shared" / "src" / "test" / "scala",
     Test / sourceGenerators += Def.task {
       ExampleGenerator.generate(
         (ThisBuild / baseDirectory).value / "examples",

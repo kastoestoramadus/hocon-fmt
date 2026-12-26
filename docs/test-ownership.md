@@ -63,8 +63,8 @@ The Java/plugin/acceptance counts were checked from source registration only.
 | `VerdictSpec`, `OptionsSpec`, `FormatOptionsSpec` (core/shared) | 55 | OURS | verdicts, pinned options, config parsing |
 | `GoldenFileSpec` (core/jvm-native) | 3 | OURS | our output, byte for byte |
 | `ShowcaseSafetySpec`, `TryAndFutureSpec` (core/shared) | 3 | OURS | |
-| `PreambleSpec` (core/default-shared) | 11 | OURS | the core's preserved preamble: the rule's boundary, the verbatim header, the file's own lines in a refusal |
-| `ConfigDocumentEngineSpec` (core/shared) | 29 | OURS / MIXED | the document engine: our include handling and verdicts on the library's rendering |
+| `HeaderSpec` (core/shared) | 27 | OURS | a header's comments survive, its whitespace is formatted, a refusal names the file's own line |
+| `ConfigDocumentEngineSpec` (core/shared) | 28 | OURS / MIXED | the document engine: our include handling and verdicts on the library's rendering |
 | `GuardRefusalSpec` (core/shared) | 12 | OURS | the include guards: `MovedInclude`, `LostInclude`, `ShadowedByInclude` |
 | `MergeBudgetSpec`, `PathWorkBudgetSpec`, `DuplicateReportBudgetSpec`, `NestingDepthSpec`, `TraversalDepthSpec`, `TraversalStackSpec`, `FlattenedPathCostSpec` (core/shared) | 100 | OURS | the pre-parse budgets and depth limits that refuse heavy shapes |
 | `SmallExponentRenderingSpec` (core/shared) | 1 | MIXED | accepted numeric output; change the pin when #654 is fixed |

@@ -3,7 +3,7 @@ package eu.ww86.hoconfmt
 /** The document-engine contract of `format`: sconfig's `ConfigDocument.format` (PR #655) formats
   * the text as written — duplicate definitions, `+=`, substitutions, numeric and quoted spelling,
   * include statements and comment spelling survive — while the wrapper keeps its own promises:
-  * the preamble bytes, the refusals, the fixed point and the option mapping.
+  * the refusals, the fixed point and the option mapping.
   *
   * Written before the engine switch (task 910): every expectation here is the document engine's
   * behaviour, so the suite is red against the resolving-render pipeline and green after it. Where
@@ -98,15 +98,6 @@ class ConfigDocumentEngineSpec extends munit.FunSuite with ConfigDocumentEngineS
     // the old engine refused it (a comment the resolving render would drop); the document engine
     // keeps it, with the first line's indentation normalised like any other
     assertFormats("  # just a comment\n", "# just a comment\n")
-  }
-
-  // ---- the wrapper's own promises
-
-  test("a detached header block stays byte-exact") {
-    assertFormats(
-      "# Copyright\n  # line 2\n\n\napp {\nname = x\n}\n",
-      "# Copyright\n  # line 2\n\n\napp.name = x\n"
-    )
   }
 
   test("a root array is formatted, not refused") {
