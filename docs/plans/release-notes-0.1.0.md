@@ -27,7 +27,7 @@ the directory holding `.git`, can set `separator`, `double-indent`, `simplify-ne
 unknown key is an error, never ignored.
 
 Only the layout changes: separators, indentation, blank lines, commas at the end of a line. Comments,
-values, numbers, strings, substitutions and includes keep their spelling, and duplicate definitions
+values, numbers and strings keep their spelling, and duplicate definitions
 stay where they are.
 
 ## Refusing rather than corrupting

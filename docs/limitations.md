@@ -17,9 +17,7 @@ or a value concatenation may be kept as written. The site's Resolved pane instea
 values with includes unloaded and environment variables disabled. It keeps source key order,
 but resolution collapses duplicate definitions, substitutes values, omits comments, and may
 normalize those spellings or reject a value the document parser can preserve (for example,
-`a : [1]suffix`). sconfig already rejects malformed Unicode escapes such as
-`"\u+041"` during document parsing; keeping spelling does not bypass syntax validation. This difference
-is a preview limitation, not a new formatter refusal; Formatted retains the original document.
+`a : [1]suffix`). This difference is a preview limitation, not a new formatter refusal; Formatted retains the original document.
 
 ## Refusals in v0.1.0
 
@@ -55,7 +53,7 @@ regression refuses a file instead of damaging it:
 `Config.render`, which only the page's Resolved pane uses. Two reach the formatter:
 
 - **A carriage return stays in a comment.** In a file with CRLF line endings, lines ending in a
-  comment keep `\r\n` while the others get `\n`, so the output has mixed line endings.
+  comment keep `\r\n` (the file's last line aside) while the others get `\n`, so the output has mixed line endings.
 - **A signed unicode escape is accepted.** `"\u+041"` is not valid HOCON, but sconfig 2.2.0 reads it
   and the formatter keeps it as written
   ([ekrich/sconfig#640](https://github.com/ekrich/sconfig/pull/640)).
@@ -261,7 +259,8 @@ value can still matter, and it reads one text at a time.
 
 ## Intentional normalisations
 
-The engine changes layout and never the text of a key, value, substitution, include or comment.
+The engine changes layout, not the text of a key, value, string or comment; spaces before the closing
+brace of a substitution are dropped (`${x }` becomes `${x}`) and runs of spaces in an include collapse.
 Pinned in `ConfigDocumentEngineSpec` and `HoconSpecCoverageSpec`:
 
 - `:` becomes `=` — the default separator, and `:` on request (`--separator :`, or a
@@ -270,7 +269,7 @@ Pinned in `ConfigDocumentEngineSpec` and `HoconSpecCoverageSpec`:
   unless a comment, an include or `+=` stands inside (`--no-simplify-nested-objects` keeps them)
 - several blank lines become one; those at the start of the file or next to a brace are dropped
 - commas at the end of a line are dropped; a value on the line after its separator is joined to it
-- trailing whitespace goes, and the file ends with one newline
+- trailing whitespace goes, and a file that holds anything ends with one newline
 - line endings become `\n`, except after a comment (see above) and inside triple-quoted strings
 - a UTF-8 byte-order mark is dropped
 
