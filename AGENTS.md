@@ -7,13 +7,11 @@ sconfig, cross-built for the JVM, Scala.js and Scala Native. GPL-3.0.
 ## Commands
 
 ```bash
-scripts/fetch-sconfig-fork.sh  # once per pinned sha, before sbt test: publishes the pinned sconfig fork for every module
 sbt test                  # core + cli on JVM, Scala.js, Scala Native, web, and site (needs Node and clang)
 sbt coverageJvm           # statement and branch coverage on the JVM (reports under */target/scala-*/scoverage-report; not a gate)
 sbt crossCompile          # compile every platform's tests; needs neither Node nor clang
 sbt scalafmtAll scalafmtSbt  # format; CI runs scalafmtCheckAll scalafmtSbtCheck
 sbt libraryDefects        # SconfigDefectsSpec on every platform: red by design, 31 (JVM), 32 (JS), 30 (Native);
-                          # then KeepDetachedCommentsGuardSpec (JVM): red until released sconfig has the option
 sbt sbtPluginTest         # sbt plugin, scripted (slow: a fresh sbt per test)
 sbt sbt2PluginTest        # the same plugin under sbt 2.0.10, scripted (slow)
 sbt coreJVM/publishM2 javaApi/publishM2  # needed before the Gradle and Maven builds
@@ -43,8 +41,7 @@ platform is how a port rots.
 ## Layout
 
 `core` (pure formatting, sconfig only) · `cats` (effectful file adapter) · `cli` (cats-effect `IOApp`) ·
-`web` (script for web pages) · `site` (the project page on Scala.js/Laminar, on `coreSite`: the core against a sconfig
-fork that keeps more comments — [docs/site.md](docs/site.md)) · `sbt-plugin` (Scala 2.12, and the
+`web` (script for web pages) · `site` (the project page on Scala.js/Laminar — [docs/site.md](docs/site.md)) · `sbt-plugin` (Scala 2.12, and the
 same sources cross-built for sbt 2, whose tasks live in `src/main/scala-3`) · `gradle-plugin`,
 `maven-plugin` (standalone Java builds) · `mill-plugin` (standalone Mill build) · `npm/` (package
 template) · `python/` (wheel carrying the native binary) · `bench` · `.pre-commit-hooks.yaml`.
@@ -73,13 +70,6 @@ Details and the reasons behind them: [docs/architecture.md](docs/architecture.md
   Mill isolation is enforced by `HoconFormatterModuleSpec` and the real Mill integration suite.
 - **Do not "fix" the intentional normalisations** (`//` to `#`, `:` to `=` by default, flattened paths, …)
   listed in [docs/limitations.md](docs/limitations.md).
-<!-- UPSTREAM-SCONFIG: delete this rule and the `coreSite` mention under Layout when the fork goes; docs/site.md has the steps. -->
-- **Every module runs on one sconfig fork, temporarily.** `scripts/fetch-sconfig-fork.sh`
-  publishes the pinned JVM, JS and Native artifacts to local Ivy and Maven repositories.
-  The fork combines `ConfigDocument.format` (#655) with the existing fork fixes. `coreSite`
-  uses the real `CommentCarrier` from `core/site-shared`; core uses the no-op carrier. Code that
-  exists only for the fork carries `UPSTREAM-SCONFIG:` (`git grep` lists the revert); the steps are
-  in [docs/site.md](docs/site.md#returning-to-upstream-sconfig).
 - **One version everywhere**: see [docs/releasing.md](docs/releasing.md) for the six places.
 
 ## Conventions
@@ -137,7 +127,7 @@ Details and the reasons behind them: [docs/architecture.md](docs/architecture.md
 - Each task gets its own git worktree and its own branch; push only that branch, never force.
   Builds share nothing: publish to a private Maven repository (`-Dmaven.repo.local=<task dir>/m2`,
   which sbt `publishM2` and Gradle `mavenLocal` honour), since a shared `~/.m2` lets one branch's
-  snapshot break another's tests. Run `scripts/fetch-sconfig-fork.sh` before `sbt test`.
+  snapshot break another's tests.
 - Until the first release, a PR is merged when its CI is green and a reviewer of another model
   family passed its last commit; what the review finds is fixed in that PR. Code reaches `main`
   only through a PR; a direct push is for trifles (docs, typos) and for repairing a broken `main`.

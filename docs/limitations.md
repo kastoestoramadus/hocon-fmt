@@ -17,41 +17,31 @@ or a value concatenation may be kept as written. The site's Resolved pane instea
 values with includes unloaded and environment variables disabled. It keeps source key order,
 but resolution collapses duplicate definitions, substitutes values, omits comments, and may
 normalize those spellings or reject a value the document parser can preserve (for example,
-`a : [1]suffix`). The current fork already rejects malformed Unicode escapes such as
+`a : [1]suffix`). sconfig already rejects malformed Unicode escapes such as
 `"\u+041"` during document parsing; keeping spelling does not bypass syntax validation. This difference
 is a preview limitation, not a new formatter refusal; Formatted retains the original document.
 
 ## Refusals in v0.1.0
 
 The first release is the JVM core and the sbt 1.x, Gradle and Maven plugins. Native binaries,
-npm, PyPI, Mill and sbt 2 plugins follow later. v0.1.0 ships with the current refusal list:
-the formatter refuses files it cannot prove safe. The list has not been reviewed by hand yet;
-the second release tightens it. Refusal never writes or breaks a file.
+npm, PyPI, Mill and sbt 2 plugins follow later. The formatter
+refuses a file it cannot parse or cannot prove safe. Refusal never writes or breaks a file.
 
-The JVM `--check` corpus refresh on 2026-10-13 at `c94d49e` measured **310 refusals out of
-1,257 files (24.7%, rounded)**, with 869 files needing formatting and 78 already formatted.
-It used 24 public repositories at pinned commits. The corpus includes parser test fixtures
-and non-HOCON `.conf` files, so this is not a production prevalence estimate. These are JVM
-CLI verdicts, not a measurement of the fork-backed playground. The measurement and source
-files are recorded in [the improvement log](improvement-log/2026-10-13-release-scope-and-refusals.md).
-
-For example, `include "defaults.conf", zone = "us"` is refused when formatting would move
-the include across the field, potentially changing which value wins. File runs report the refusal and leave the original bytes
-untouched. The playground uses a fork with the same-line ordering fix and formats this input
-with the include still before `zone`. The full reproduction is under [moved includes](#sconfig-defects-the-formatter-refuses).
-
-## Comment order on repeated keys
-
-When a key appears more than once, plain sconfig 2.0.0 merges the objects and gathers their
-comments above the merged key in reverse order. The comment check compares which comments are
-present, not their order, so such a file is accepted. For example, `# first`, `a { x = 1 }`,
-`# second`, `a { y = 2 }`, `# third`, `a { z = 3 }` formats to `# third`, `# second`, `# first`,
-then one `a` with `x`, `y` and `z`. No comment is lost; they stay in the file, only their order
-changes, and a marker comment may end up away from the lines it bracketed. This hits a small share
-of the files that format today. It is not refused in v0.1.0; the second release is expected to
-refuse or preserve it.
+Measured on the JVM on 2026-12-26 with sconfig 2.2.0, on the 1,257 `.conf` files of 24 public
+repositories at pinned commits: **67 refused (5.3%)**, 911 needing formatting, 279 already
+formatted. 65 of the 67 are `NotHocon`, and lightbend/config 1.4.2 rejects the same 65; the other 2
+are `NotUtf8`. The set includes parser test fixtures and `.conf` files of other programs, so this is
+not a production prevalence estimate. The same files gave 310 refusals (24.7%) on 2026-10-13, before
+the document engine: [that measurement](improvement-log/2026-10-13-release-scope-and-refusals.md).
 
 ## sconfig defects the formatter refuses
+
+**History, not the current behaviour.** This section describes the resolving render the formatter
+used until 2026-10-24. Checked on 2026-12-26 with sconfig 2.2.0, the document engine formats each of
+these shapes: `+=` after a definition, self-references, array, string and object concatenation with
+a substitution, an optional override after a default, comments no field follows or a blank line
+detaches, an include sharing a line with a field, a root array and `${MY_LIST[]}`. The checks behind
+the refusals stay as a safety net.
 
 The refused defects below are reproduced with a bare sconfig parse-render round trip, with no
 code of ours involved. `format` verifies its own output and returns a `Refusal`, so no integration
@@ -116,8 +106,7 @@ dropped:
   2026-10-08), and the gap is the same on sconfig 2.0.0.
   **A block at the very top of the file, a blank line under it, is kept by the command line** as a
   [preserved preamble](#the-preserved-preamble); everywhere else in the file these still refuse.
-  The project page's playground runs on a sconfig fork that keeps them and masks the rest, see
-  below; the investigation is in
+  The investigation is in
   [investigations/blank-line-comments.md](investigations/blank-line-comments.md).
 
 ## Excessive nesting

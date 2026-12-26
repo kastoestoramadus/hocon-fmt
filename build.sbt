@@ -1,13 +1,7 @@
 import scala.scalanative.build.{LTO, Mode}
 
 val scala3 = "3.9.0"
-// UPSTREAM-SCONFIG: every module resolves the fork for `ConfigDocument.format`, which released
-// sconfig 2.1.0 does not have (ekrich/sconfig#655; checked with javap on the 2.1.0 jar). The page
-// no longer needs the fork's comment option (owner decision 2026-10-31: no site users, the site
-// matches the CLI), so the fork is now only the document engine's carrier.
-// Published locally by scripts/fetch-sconfig-fork.sh; see docs/site.md for removal.
-val sconfigFork = "2.1.0-hocon-fmt-298311f25f"
-val sconfig     = sconfigFork
+val sconfig     = "2.2.0"
 val munit       = "1.2.4"
 val osLib       = "0.11.8"
 val sjavatime   = "1.5.0"
@@ -129,26 +123,8 @@ def guardPublish(p: Project): Project =
   * resolves at run time without a `dependsOn` (the sbt plugin's Java API). The set and those extra
   * edges are at the bottom, next to the release aliases.
   */
-// UPSTREAM-SCONFIG: delete this task, `sconfigFork` above and every use of it once ekrich/sconfig
-// releases ConfigDocument.format (#655); see docs/site.md.
-val checkSconfigFork =
-  taskKey[Unit]("Fails, naming scripts/fetch-sconfig-fork.sh, unless the sconfig fork is published.")
-
 val checkReleaseSet =
   taskKey[Unit]("Fails unless the release set is closed under its inter-project dependencies.")
-
-ThisBuild / checkSconfigFork := {
-  val ivyHome = ivyPaths.value.ivyHome.getOrElse(Path.userHome / ".ivy2")
-  val missing = Seq("sconfig_3", "sconfig_sjs1_3", "sconfig_native0.5_3").flatMap { name =>
-    val artifact = ivyHome / "local" / "org.ekrich" / name / sconfigFork
-    Seq(artifact / "jars" / s"$name.jar", artifact / "ivys" / "ivy.xml").filterNot(_.isFile)
-  }
-  if (missing.nonEmpty)
-    sys.error(
-      s"The sconfig fork $sconfigFork is not published (${missing.mkString(", ")} missing). " +
-        "Run scripts/fetch-sconfig-fork.sh once, then retry with the same Ivy home."
-    )
-}
 
 lazy val root = project
   .in(file("."))
@@ -212,8 +188,6 @@ lazy val core = crossProject(JVMPlatform, JSPlatform, NativePlatform)
   .in(file("core"))
   .settings(
     name := "hocon-fmt-core",
-    // UPSTREAM-SCONFIG: the document engine's format is the fork's; resolve only after it is published.
-    update := update.dependsOn(ThisBuild / checkSconfigFork).value,
     // Test-only shared sources (the preamble spec and the variant ledger).
     Test / unmanagedSourceDirectories +=
       (ThisBuild / baseDirectory).value / "core" / "default-shared" / "src" / "test" / "scala",
@@ -231,11 +205,6 @@ lazy val core = crossProject(JVMPlatform, JSPlatform, NativePlatform)
     // SconfigDefectsSpec asserts what sconfig *should* do, so it is red while those upstream bugs
     // are open. Scoped to the `test` task only, so `testOnly` can still run it on demand.
     Test / test / testOptions += Tests.Exclude(Seq("eu.ww86.hoconfmt.SconfigDefectsSpec"))
-  )
-  // UPSTREAM-SCONFIG: red until released sconfig has the option the page's fork carries; excluded
-  // from `test` like the defects spec. Delete with the fork (docs/site.md, "Returning to upstream").
-  .jvmSettings(
-    Test / test / testOptions += Tests.Exclude(Seq("eu.ww86.hoconfmt.KeepDetachedCommentsGuardSpec"))
   )
   .jvmSettings(announceRuntime("core on the JVM"))
   .jsSettings(announceRuntime("core on Scala.js"))
@@ -597,12 +566,6 @@ Global / libraryDefects := {
     .result
     .dependsOn(LibraryDefects.cleanRecord("native", "eu.ww86.hoconfmt.SconfigDefectsSpec"))
     .value
-  // UPSTREAM-SCONFIG: the signal to return to upstream sconfig; delete with the fork.
-  val guard = (coreJVM / Test / testOnly)
-    .toTask(" eu.ww86.hoconfmt.KeepDetachedCommentsGuardSpec")
-    .result
-    .dependsOn(LibraryDefects.cleanRecord("jvm", "eu.ww86.hoconfmt.KeepDetachedCommentsGuardSpec"))
-    .value
   LibraryDefects.report(
     Seq(
       (
@@ -622,12 +585,6 @@ Global / libraryDefects := {
         nativeDefects,
         (coreNative / Test / target).value,
         "eu.ww86.hoconfmt.SconfigDefectsSpec"
-      ),
-      (
-        "coreJVM/KeepDetachedCommentsGuardSpec",
-        guard,
-        (coreJVM / Test / target).value,
-        "eu.ww86.hoconfmt.KeepDetachedCommentsGuardSpec"
       )
     ),
     streams.value.log

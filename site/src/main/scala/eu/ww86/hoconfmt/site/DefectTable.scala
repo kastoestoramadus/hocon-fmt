@@ -81,7 +81,7 @@ object DefectTable {
       "an include on a line shared with a field: `include \"x.conf\", zone = \"us\"`",
       RefusalKind.MovedInclude,
       List(PrLink(Sconfig, 645)),
-      "the playground's fork carries #645; the published core stays on released sconfig and refuses the input until a release carries it"
+      "no longer refused: the document engine keeps the line as written"
     ),
     DefectRow(
       "`a : 1`, `b : 2`, then `a : ${b}` with `b : ${a}` — a cycle over definitions",

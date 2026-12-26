@@ -17,8 +17,7 @@ The policy:
    green — that is the release trigger, not a deadline.
 7. Every sconfig patch this repository carries has an upstream retirement path, listed below.
 8. The goal is few patches: the comment carrier and its suites are deleted (the page formats as
-   the CLI does); the fork remains, and goes with the first release that carries
-   `ConfigDocument.format` (#655).
+   the CLI does), and the sconfig fork went with 2.2.0, which carries `ConfigDocument.format` (#655).
 9. A new suite names its owner in its header; a case that cannot be classified is ours, and says why.
 10. Never duplicate upstream coverage; `#642` (parser bounds, renderer fixed point, origin lines)
     above all.
@@ -52,7 +51,6 @@ The Java/plugin/acceptance counts were checked from source registration only.
 | suite (where) | cases | class | notes |
 |---|---:|---|---|
 | `SconfigDefectsSpec` (core/shared) | 32 | SCONFIG | bare library calls; 2026-10-16: 31 red JVM, 32 red JS, 30 red Native (one skipped); includes two parse-cost cases |
-| `KeepDetachedCommentsGuardSpec` (core/jvm) | 1 | SCONFIG | red until the option is released |
 | `HoconSpecCoverageSpec` (core/shared) | 48 | 17 SCONFIG / 31 MIXED | normalised 8 + supported 9 SCONFIG; the other 31 are refusal and comment groups, MIXED |
 | `HoconFormatterInvariantsSpec` (core/jvm-native) | 22 | OURS / MIXED | idempotence, re-parse, discovery, meaning, marker-like input kept as written |
 | `FormatterPropertiesSpec` (core/shared) | 18 | OURS / MIXED | 1000 successful checks per property by default; option-matrix properties cover 8 styles |
@@ -153,7 +151,6 @@ them, flip the numeric output pins and update the limitation; no numeric refusal
 | `ExamplesSpec` catalogue refusals (7) | the pinned `now` of the defect examples | `#598`, `#605`, `#646`/`#647` | the examples move to `target` and the metadata's `upstream` note goes |
 | Shared dotted object merges and repeated appends (2 library tests) | parse near the equivalent nested/literal form's cost | not filed; owner reviews the ledger first | a release avoids quadratic parsing; the scan's merge budget refuses the heavy shapes before the parse since 2026-10-19 |
 | Numeric rendering (6 library tests), `NumericRenderingSpec` (10) | preserved string conversion and number type in the red suite; accepted current output in the formatter | [#654](https://github.com/ekrich/sconfig/issues/654) | a release preserves numeric spelling/type; flip the acceptance pins |
-| `KeepDetachedCommentsGuardSpec` (1) | `setKeepDetachedComments` exists | `#647` | the released library carries the option; then the fork is deleted |
 
 Checked on 2026-10-09 by running the two defect suites against sconfig main `f351262a`:
 `Failed: Total 21, Failed 15, Passed 6` — of the 20 `SconfigDefectsSpec` cases, 14 stay red and **6
@@ -166,11 +163,8 @@ green, and the full `coreJVM` run on main fails exactly where a release will for
 
 | patch | cost | upstream | release | removal |
 |---|---|---|---|---|
-| `scripts/fetch-sconfig-fork.sh` (34 lines, sbt 2 build, pinned sha) | a clone + JS publish per sha; a CI cache keyed by the script's hash | `#655` open | with `ConfigDocument.format` (the fork's comment option is unused since the carrier went) | delete script, `sconfigFork`, `checkSconfigFork` and the two workflow steps — [site](site.md#returning-to-upstream-sconfig) steps 1–2 |
-| `KeepDetachedCommentsGuardSpec` (27 lines) | one red guard on the JVM | `#647` | the released library carries the option | delete the guard with the fork; the `coreSite` project, the `CommentCarrier` seam (336 + 15 + 25 lines) and its two suites are deleted since PR #156 |
 | Refusal paths for library defects: `BrokenOutput`, `UnstableOutput`, `LostComment` checks and their docs | stays as the safety net; the red list above is what would shrink | `#598`/`#600`/`#605`/`#647` | one release at a time | the checks never go: a release only stops them firing for the retired cases; update `limitations.md`, the red list and the examples' `upstream` notes |
 | `MovedInclude`/`LostInclude` guards (ours, kept forever: include handling is ours by the division of labour); `IncludeOrder` (118 lines) and `IncludeMasking` (348 lines) retired — `IncludeOrder` with the document engine, `IncludeMasking` with its probes on 2026-10-24 | | [Java #733] relates, no fix | — | none |
-| Pinned `sconfig = "2.0.0"` in `build.sbt` | one line, plus the artifact set | releases after v2.0.0 | each release | bump; a release containing `#598`/`#605` also drops the refusals named above |
 | Documented normalisations (`//`→`#`, flattening, canonical numbers, LF/no BOM, inline comments moving) | none: renderer behaviour we ask for | none | — | never; they are the pinned style |
 
 [#733]: https://github.com/lightbend/config/issues/733

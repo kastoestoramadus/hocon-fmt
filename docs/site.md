@@ -8,9 +8,7 @@ does.
 
 ## The module
 
-`site` is a Scala.js project that depends on `coreJS` directly (the core against the sconfig fork
-that carries the document engine, see [running ahead](#running-ahead-of-the-release)): the page
-calls `HoconFormatter`
+`site` is a Scala.js project that depends on `coreJS` directly : the page calls `HoconFormatter`
 and `Verdict` itself, with no JavaScript API in between (that is what replaced the lab-directory
 plan in [playground](playground.md); the `web` module and its script are unchanged). Laminar
 17.2.1, the latest stable for `_sjs1_3`, renders it; sjavatime supplies the `java.time` sconfig
@@ -59,14 +57,12 @@ already works and how to use it first; the work behind it last, and collapsed.
    and Mill plugins, and the Java API — each with a snippet copied from
    [usage](usage.md), then the choices a repository can make (`.hocon-fmt.conf`, the separator,
    the duplicate report) in a few lines.
-5. **Refusals in this release**: the current refusal list ships as it is, without a hand review;
-   the second release tightens it. The dated JVM corpus measurement is 310 of 1,257 files
-   (24.7%, rounded), including parser test fixtures and non-HOCON `.conf` files, not a production
-   prevalence estimate. A moved-include example explains the refusal and the unchanged file.
-   See [limitations](limitations.md#refusals-in-v010) for the measurement source.
-6. **Known limits**: five bullets — the refused defect inputs, preserved headers and remaining
-   detached comments, intentional normalisations, the refused `.json`/`.properties` names, and what the duplicate
-   report does not claim — each backed by [limitations](limitations.md).
+5. **Refusals in this release**: what is refused, with the dated JVM corpus measurement, 67 of 1,257
+   files (5.3%), and a same-line include as an example of what is kept.
+   See [limitations](limitations.md#refusals-in-v010) for the measurement.
+6. **Known limits**: the single-file scope, intentional normalisations, the refused
+   `.json`/`.properties` names, and what the duplicate report does not claim — each backed by
+   [limitations](limitations.md).
 7. **The work upstream**: a `<details>` collapsed by default, its summary one sentence. Inside:
    the author's pull requests on sconfig and lightbend/config, grouped by library and theme,
    each with its state, and the defect table tying every refusal of [limitations](limitations.md)
@@ -148,8 +144,7 @@ On Scala 3.9.0 / Scala.js 1.22.0, `sbt coverage site/test site/coverageReport` c
 instrumented sources but fails linking: `There were linking errors`, including missing
 `java.security.SecureRandom` and concurrent collection internals. No Scala.js coverage
 percentage is reported; the audit ranks source/suite gaps instead. Run ordinary tests with
-coverage off and a private Maven repository (`-Dmaven.repo.local=<task dir>/m2`), after
-`scripts/fetch-sconfig-fork.sh`.
+coverage off and a private Maven repository (`-Dmaven.repo.local=<task dir>/m2`).
 
 The seven new component tests were checked against deliberate production mutations: frozen
 separator/nesting/indent handlers, inverted formatted-tab `aria-pressed`, a refusal link opening
@@ -182,85 +177,6 @@ Locations below are in `site/src/main/scala/eu/ww86/hoconfmt/site/` at the revie
 | [Keyed split for dynamic lists](https://laminar.dev/documentation#performant-children-rendering--split) | `ContributionsView.scala:47,120`, `sections` | Deferred: the list is empty until the answer arrives, and each mount rebuilds it from the board — a remount replaces the whole list and keeps no DOM or focus, which nothing on the page needs today. Before adding polling/filtering, use library/theme keys and `(library, number)` PR keys, and bind item Signals so updates preserve DOM/focus. Showcase buttons and defect rows are static lists. |
 | [Components as functions](https://laminar.dev/documentation#reusing-elements) | `Page.scala:8`, `Playground.scala:12`, `ContributionsView.scala:21` | Retained: functions return fresh elements; never reuse an element across parents. Splitting the page into more components now would add structure without a reuse need. |
 | [Testing observables](https://github.com/raquo/Airstream/blob/v17.2.1/README.md#documentation) | `Playground.verdicts`, `ContributionsView.boardUpdates`, `ComponentSpec` | Applied: Node tests exercise the actual observable graph with explicit owners, including disposal and recovery, and `ComponentSpec` mounts the real components in a fake document to pin what a helper test cannot see. Keep the pure-model and fake-browser suites and the real-browser served/offline rendering checks; no jsdom dependency added. |
-
-## Running ahead of the release
-
-<!-- UPSTREAM-SCONFIG: delete this section and the checklist below once the option is released. -->
-
-All formatter modules use the fork `kastoestoramadus/sHOCON` at the sha pinned in
-`scripts/fetch-sconfig-fork.sh`. It combines the fork's existing fixes, including
-`setKeepDetachedComments` ([#647](https://github.com/ekrich/sconfig/pull/647)), with
-[`ConfigDocument.format` from #655](https://github.com/ekrich/sconfig/pull/655).
-The CLI, Java API, build-tool plugins, web and playground share the same dependency version.
-
-Pinned fork commit: `298311f25f723534fb5f10f98841a3ac8907dc8c` on `hocon-fmt/doc655` in
-`kastoestoramadus/sHOCON`. The local artifact is `2.1.0-hocon-fmt-298311f25f`.
-The document-engine input is PR #655 at `bb644a195007b197da7272abb4674867d5326b15`;
-the fork history, including its comment fixes, is preserved by a merge.
-
-- `scripts/fetch-sconfig-fork.sh` fetches the pinned sha from GitHub into
-  `~/.cache/hocon-fmt/sconfig-fork-<sha10>` and publishes JVM, Scala.js and Scala Native
-  artifacts for Scala 3.9.0 to local Ivy and Maven repositories. Run it before any build.
-  A complete publication is reused; a missing jar or descriptor triggers publication again.
-- `checkSconfigFork` runs before core resolves dependencies, checking jars and Ivy
-  descriptors for all three platforms. Its failure names the bootstrap script.
-- Every sbt workflow job prepares the fork first. CI and Pages caches include both local
-  repositories and are keyed by the script's hash.
-- Maven and Gradle resolve the same fork transitively through the Java API and core from
-  Maven Local. sbt and Mill use local Ivy. The pre-commit test prepares the fork before
-  building the CLI packages.
-
-### Moving the fork pin
-
-1. Merge the desired upstream changes into the fork, preserve the fork commits, and test it.
-   Push that fork commit before pushing a formatter branch that pins it.
-2. Set `SHA` in `scripts/fetch-sconfig-fork.sh` and `sconfigFork` in `build.sbt` to the full
-   commit and `2.1.0-hocon-fmt-<first ten SHA characters>`. Update the pin above.
-   Keep `++3.9.0!`: the fork's sbt 2 build must publish for the formatter's Scala version.
-3. Run `python3 scripts/sconfig-fork-pin-test.py`, then `scripts/fetch-sconfig-fork.sh`.
-   The default source is GitHub; `HOCON_FMT_FORK_REPOSITORY` can name a local clone for
-   verification before pushing. `HOCON_FMT_FORK_CACHE` selects its separate source cache.
-4. For isolated builds, set `HOCON_FMT_FORK_IVY_HOME` and
-   `HOCON_FMT_FORK_M2_REPOSITORY` and give consuming tools the matching
-   `-Dsbt.ivy.home` and `-Dmaven.repo.local` properties. Defaults are `~/.ivy2` and
-   `~/.m2/repository`; the script also honours the release workflow's `MAVEN_REPO_LOCAL`.
-5. With one sbt JVM at a time, run `sbt coreJVM/test acceptance/test site/test site/build
-   scalafmtCheckAll scalafmtSbtCheck crossCompile`. Review changed expectations
-   against the merged upstream changes before updating fixtures.
-
-## Returning to upstream sconfig
-
-<!-- UPSTREAM-SCONFIG: this checklist is the revert; delete it as its last step. -->
-
-Everything that exists only for the fork carries the marker `UPSTREAM-SCONFIG:`; `git grep
-UPSTREAM-SCONFIG` lists it. The signal is `KeepDetachedCommentsGuardSpec` (`sbt libraryDefects`):
-the fork already has the option, so a green result on this branch does not establish release
-availability. Switch `sconfig` in `build.sbt` to a release carrying both `ConfigDocument.format`
-and `setKeepDetachedComments`, run the guard and the full formatter suites, then:
-
-1. Delete `scripts/fetch-sconfig-fork.sh`, the `sconfigFork` value and `checkSconfigFork` in
-   `build.sbt`, and every fork bootstrap step (with its cache) in `.github/workflows/ci.yml`,
-   `pages.yml`, `release.yml` and `scripts/pre-commit-e2e.sh`. Replace the `sconfig = sconfigFork`
-   alias with the released version, and delete `scripts/sconfig-fork-pin-test.py`.
-2. Done by task 1174 (owner decision 2026-10-31: no site users, the page follows the command
-   line): `site` depends on `coreJS`, and `coreSite`, `core/site-shared`, `CommentCarrier`,
-   `Carried` and `PlaceholderTree` are deleted.
-3. In `core`, enable the option in `HoconFormatter.parseOptions`. The seam it needed is already
-   gone (1174), so this is the option alone. Then the two pinned refusals left (`trailing-comment-in-object`, the
-   `commentAboveBlankLine` block split by a blank line) flip for the command line as well; the
-   leading header case already formats, kept verbatim by the
-   [preamble path](limitations.md#the-preserved-preamble), and one decision is left: with the
-   option on, does the preamble path keep the header verbatim (blank lines and all) or does the
-   parse's own attachment render it? Pinned expectations on both sides answer for the choice.
-4. Delete the muted line under the playground (`Playground.scala`), update the showcase fork
-   metadata and expected files, and drop the
-   fork-only text where the marker sits: the "Comment carrier" section and the `coreSite` row in
-   [architecture](architecture.md), the paragraph in [limitations](limitations.md), the `coreSite`
-   bullet in [testing](testing.md), the script line in [README](../README.md), and the rule and
-   `coreSite` mention in [AGENTS](../AGENTS.md); retitle the idea in [ideas](ideas.md) and refresh
-   the closing note of [the investigation](investigations/blank-line-comments.md). Then delete
-   `KeepDetachedCommentsGuardSpec` with its `libraryDefects` entry and `testOptions` exclusion.
-5. Keep the Scala.js 1.22 bump and the #647 entry in the snapshot, and update `Contributions.readOn`.
 
 ## Publishing
 

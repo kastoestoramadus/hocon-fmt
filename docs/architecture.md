@@ -233,8 +233,7 @@ The page used to differ here: `coreSite` ran the core on a sconfig fork with the
 (ekrich/sconfig#646, draft #647) and carried unattached blocks through a placeholder field
 (`CommentCarrier`, `Carried`, `PlaceholderTree`). Owner decision 2026-10-31 (no site users, the page
 follows the command line): the page runs the published core, and that project, the carrier and its
-placeholder machinery are deleted (task 1174). The fork itself stays, for `ConfigDocument.format`
-only (#655, not in released sconfig yet); `docs/site.md` has the remaining revert.
+placeholder machinery are deleted (task 1174). Every module runs on released sconfig since 2.2.0.
 
 ## Platforms
 
