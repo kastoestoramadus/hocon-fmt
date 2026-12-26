@@ -29,15 +29,14 @@ object ContributionsView {
       // is here the moment the section is opened.
       onMountBind(_ => boardUpdates(refreshBoard) --> board),
       summaryTag(
-        "The work upstream: the author's pull requests on sconfig and lightbend/config, and the defects they fix."
+        "The work upstream: the author's pull requests on sconfig and lightbend/config."
       ),
       p(
         cls       := "muted state-line",
         aria.live := "polite",
         child <-- board.signal.map(stateLine)
       ),
-      div(children <-- board.signal.map(sections)),
-      defectTable()
+      div(children <-- board.signal.map(sections))
     )
   }
 
@@ -182,44 +181,7 @@ object ContributionsView {
     span(cls := style, state.label)
   }
 
-  /** The defect rows: what the formatter refuses, and what aims to fix it upstream. Kept prose
-    * to nothing — the rows carry the story, and the refusals explain themselves in the playground.
-    */
-  private def defectTable(): HtmlElement =
-    div(
-      cls := "defects",
-      h3("What the formatter refuses, upstream by pull request"),
-      table(
-        thead(tr(th("the input"), th("the refusal"), th("upstream"))),
-        tbody(DefectTable.rows.map { row =>
-          tr(
-            td(rich(row.defect)*),
-            td(code(row.refusal.name)),
-            td(
-              if row.fixes.isEmpty then span(cls := "muted", row.whenNoFix)
-              else span(row.fixes.map(fix)*)
-            )
-          )
-        })
-      )
-    )
-
-  private def fix(link: PrLink): HtmlElement =
-    Contributions.byNumber(link.library, link.number) match {
-      case Some(entry) =>
-        span(
-          a(href := prUrl(link.library, link.number), s"${link.library.label} #${link.number}"),
-          " ",
-          badge(entry.state),
-          " "
-        )
-      case None =>
-        // An integrity test pins every row to the snapshot; this fallback exists only for the
-        // reader if that test were ever weakened.
-        span(cls := "muted", s"${link.library.label} #${link.number}")
-    }
-
-  /** The `backticked` parts of a snapshot note or defect row become code on the page. */
+  /** The `backticked` parts of a snapshot note become code on the page. */
   private def rich(text: String): List[Modifier[HtmlElement]] =
     Prose.parts(text).map { part =>
       val fragment: Modifier[HtmlElement] = part match {

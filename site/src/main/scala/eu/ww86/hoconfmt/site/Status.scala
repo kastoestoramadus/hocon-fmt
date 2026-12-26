@@ -14,7 +14,7 @@ enum RefusalKind derives CanEqual {
     UnstableOutput, NotUtf8
 
   /** The name the `web` script publishes in its JavaScript API, which `HoconFormatterJsSpec`
-    * pins there; the defect table lists refusals by it, and `ContributionsSpec` pins the set.
+    * pins there; `ContributionsSpec` pins the set.
     */
   def name: String = this match {
     case NestingTooDeep    => "nestingTooDeep"
@@ -67,7 +67,7 @@ object Status {
 
   /** Known limitations in the repository: where each refusal is described and reproduced. */
   val limitationsPage = "https://github.com/kastoestoramadus/hocon-fmt/blob/main/docs/limitations.md"
-  val defectsSection  = s"$limitationsPage#sconfig-defects-the-formatter-refuses"
+  val defectsSection  = s"$limitationsPage#what-the-output-checks-still-guard"
 
   def of(verdict: Verdict, source: String): Status = verdict match {
     case Verdict.AlreadyFormatted           => Status.AlreadyFormatted
@@ -99,7 +99,7 @@ object Status {
     case RefusalKind.BrokenOutput =>
       "Formatting would produce text that the parser cannot read back."
     case RefusalKind.LostComment =>
-      "Formatting would lose the comment shown below, or write it twice. This can happen when a later definition replaces a commented field, when the library drops a detached comment, or when it copies a comment onto both halves of an appended field."
+      "Formatting would lose the comment shown below, or write it twice."
     case RefusalKind.LostInclude  => "Formatting would drop an include directive."
     case RefusalKind.MovedInclude =>
       "Formatting would put an include on the other side of a field, so a later definition wins."

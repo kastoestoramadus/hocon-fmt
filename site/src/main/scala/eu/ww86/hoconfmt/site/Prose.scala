@@ -1,6 +1,6 @@
 package eu.ww86.hoconfmt.site
 
-/** The snapshot's prose carries `backticked` fragments, the way the notes and the defect rows are
+/** The snapshot's prose carries `backticked` fragments, the way the notes are
   * written; this is the one place that decides which words are code, so every part of the page
   * renders them the same way.
   */

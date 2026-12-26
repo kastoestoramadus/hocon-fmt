@@ -65,8 +65,7 @@ already works and how to use it first; the work behind it last, and collapsed.
    [limitations](limitations.md).
 7. **The work upstream**: a `<details>` collapsed by default, its summary one sentence. Inside:
    the author's pull requests on sconfig and lightbend/config, grouped by library and theme,
-   each with its state, and the defect table tying every refusal of [limitations](limitations.md)
-   to the pull requests that aim to fix it. The refresh starts on mount even closed, so the
+   each with its state. The refresh starts on mount even closed, so the
    answer is there the moment the section is opened.
 
 ## The snapshot and the live refresh
@@ -120,8 +119,8 @@ sentences, the snapshot/live merge, the grouping, the fetch path against a fake 
 and fakes the browser itself: `dom.window` is one global, so the test installs a window with its own `fetch` and localStorage and drives the real
 `refreshBoard` — the search answering, a browser without `fetch`, a search that fails, a search
 that never answers, and the ten-minute cache. That path is where the page was broken once while
-every unit test was green. The snapshot has integrity tests: every defect row resolves to an
-entry, every note is a sentence, every backticked input is balanced.
+every unit test was green. The snapshot has integrity tests: every note is a sentence with
+balanced backticks.
 
 The Laminar components themselves are mounted in `ComponentSpec` against `FakeDom`, a small
 hand-rolled document with no npm dependency: `document` and `window` are globals, so the test
@@ -140,7 +139,7 @@ other recent work. The fake GitHub can answer each repository independently. `Us
 have no copy buttons to exercise. Build-stamp formatting is covered by
 `DeployStampSpec`, and the local stamp in the page header by `ComponentSpec`.
 
-On Scala 3.9.0 / Scala.js 1.22.0, `sbt coverage site/test site/coverageReport` compiles the
+On Scala 3.9.0 / Scala.js 1.23.0, `sbt coverage site/test site/coverageReport` compiles the
 instrumented sources but fails linking: `There were linking errors`, including missing
 `java.security.SecureRandom` and concurrent collection internals. No Scala.js coverage
 percentage is reported; the audit ranks source/suite gaps instead. Run ordinary tests with

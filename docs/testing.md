@@ -52,7 +52,7 @@ object inside an array loses its braces when it does not fit on one line, which 
 up after 859 documents. The comment multiset property reads both directions, and the case that
 made it necessary came from the corpus rather than the generator: sconfig renders the comment of
 an appended field twice, which eight corpus files would have been written with (see
-[limitations](limitations.md#sconfig-defects-the-formatter-refuses)).
+[limitations](limitations.md#what-the-output-checks-still-guard)).
 
 ## Benchmarks
 

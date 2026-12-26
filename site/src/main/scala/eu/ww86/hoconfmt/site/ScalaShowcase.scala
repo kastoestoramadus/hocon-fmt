@@ -32,7 +32,7 @@ object ScalaShowcase {
   def scastieUrl(integration: UseIt.Integration, code: String): Either[String, String] =
     dependencyError(code).toLeft {
       val target = if (integration.id == "scalajs") {
-        js.Dynamic.literal(Js = js.Dynamic.literal(scalaVersion = scalaVersion, scalaJsVersion = "1.22.0"))
+        js.Dynamic.literal(Js = js.Dynamic.literal(scalaVersion = scalaVersion, scalaJsVersion = "1.23.0"))
       } else js.Dynamic.literal(Scala3 = js.Dynamic.literal(scalaVersion = scalaVersion))
       val inputs = js.Dynamic.literal(SbtInputs =
         js.Dynamic.literal(
