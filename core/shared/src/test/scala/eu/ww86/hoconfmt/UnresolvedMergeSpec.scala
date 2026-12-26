@@ -35,32 +35,13 @@ class UnresolvedMergeSpec extends munit.FunSuite {
   // could never show: the string does not spell `__INCLUDE_` until sconfig concatenates it.
   val reservedInMerge = include + "o {\n  a = ${x}\n  a.b = [\"__INCL\"\"UDE_0\"]\n}\n"
 
-  /** How the output refuses to come back: with simplified nesting the flattened banner does not
-    * parse again, without it the banner parses but grows on the next pass. Both blame the output,
-    * never the input; which one comes out depends on the options, as docs/limitations.md says a
-    * refusal can, so each is pinned.
-    */
-  def outputRefusal(refusal: Refusal): String = refusal match {
-    case Refusal.BrokenOutput(_) => "broken-output"
-    case Refusal.UnstableOutput  => "unstable-output"
-    case other                   => fail(s"refused for the wrong reason: ${other.reason}")
-  }
-
-  def refusalOf(source: String, options: FormatOptions)(using munit.Location): Refusal =
-    HoconFormatter.format(source, options).swap.getOrElse(fail(s"expected a refusal, but the file formatted:\n$source"))
-
   for {
     (name, source) <- List("under an include" -> mergeUnderInclude, "at the root" -> mergeAtRoot)
     options        <- allOptions
   } test(s"an unresolved object merge $name follows the variant rendering ($options)") {
-    if (Variant.unresolvedMergesFormat) {
-      val formatted = HoconFormatter.format(source, options).fold(refusal => fail(refusal.reason), identity)
-      assert(formatted.contains(include.trim), "the include must survive")
-      assertEquals(HoconFormatter.format(formatted, options), Right(formatted), "the fork output must be stable")
-    } else {
-      val expected = if (options.simplifyNestedObjects) "broken-output" else "unstable-output"
-      assertEquals(outputRefusal(refusalOf(source, options)), expected)
-    }
+    val formatted = HoconFormatter.format(source, options).fold(refusal => fail(refusal.reason), identity)
+    assert(formatted.contains(include.trim), "the include must survive")
+    assertEquals(HoconFormatter.format(formatted, options), Right(formatted), "the fork output must be stable")
   }
 
   // The retired masking pass reserved __INCLUDE_ spellings because its placeholders could not be

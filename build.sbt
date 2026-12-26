@@ -1,10 +1,10 @@
 import scala.scalanative.build.{LTO, Mode}
 
-val scala3 = "3.9.0"
-val sconfig     = "2.2.0"
-val munit       = "1.2.4"
-val osLib       = "0.11.8"
-val sjavatime   = "1.5.0"
+val scala3    = "3.9.0"
+val sconfig   = "2.2.0"
+val munit     = "1.2.4"
+val osLib     = "0.11.8"
+val sjavatime = "1.5.0"
 // The latest stable Laminar for _sjs1_3; 18.0.0-M5 is a milestone.
 val laminar = "17.2.1"
 

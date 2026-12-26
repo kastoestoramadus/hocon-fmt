@@ -47,8 +47,7 @@ class HoconSpecCoverageSpec extends munit.FunSuite with HoconTestSupport {
     "array self-concatenation" -> "a : [ 1, 2 ]\na : ${a} [ 3, 4 ]"
   )
 
-  // The ledger id keeps its historical `mustRefuse:` prefix: the site variant filters by it.
-  keptVerbatim.filterNot((name, _) => Variant.differs(s"mustRefuse: $name")).foreach { case (name, raw) =>
+  keptVerbatim.foreach { case (name, raw) =>
     test(s"formatter: keeps as written: $name") {
       assert(raw.parses.isSuccess, s"the fixture itself must be valid HOCON: $raw")
       val out = formatted(raw)
@@ -67,7 +66,7 @@ class HoconSpecCoverageSpec extends munit.FunSuite with HoconTestSupport {
       "a : 1\nb : 2\na : ${b}\nb : ${a}"
   )
 
-  specSelfReference.filterNot((name, _) => Variant.differs(s"specSelfReference: $name")).foreach { case (name, raw) =>
+  specSelfReference.foreach { case (name, raw) =>
     test(s"formatter: keeps a substitution cycle as written at a fixed point: $name") {
       assert(raw.parses.isSuccess, s"the fixture itself must be valid HOCON: $raw")
       val out = formatted(raw)
@@ -87,8 +86,7 @@ class HoconSpecCoverageSpec extends munit.FunSuite with HoconTestSupport {
 
   // The same shapes with one ordinary field written around the merge: siblings, preceding
   // fields and leading comments change nothing any more — the document engine keeps every
-  // statement as written, so each formats at a fixed point. The ledger id keeps its historical
-  // `unstableMerge:` prefix for the site variant.
+  // statement as written, so each formats at a fixed point.
   def keptVerbatimWithSibling = Map(
     "self-referential substitution with a sibling field" -> "a : 1\na : ${a}\nname = app",
     "+= field separator with a sibling field"            -> "a : [1]\na += 2\nname = app",
@@ -101,7 +99,7 @@ class HoconSpecCoverageSpec extends munit.FunSuite with HoconTestSupport {
     "env override with a leading comment"                  -> "# c\nhost = localhost\nhost = ${?HOST}"
   )
 
-  keptVerbatimWithSibling.filterNot((name, _) => Variant.differs(s"unstableMerge: $name")).foreach { case (name, raw) =>
+  keptVerbatimWithSibling.foreach { case (name, raw) =>
     test(s"formatter: keeps as written: $name") {
       assert(raw.parses.isSuccess, s"the fixture itself must be valid HOCON: $raw")
       val out = formatted(raw)
@@ -140,7 +138,7 @@ class HoconSpecCoverageSpec extends munit.FunSuite with HoconTestSupport {
   List(
     "on an appended field"               -> "# c\na += 2",
     "on an appended field, in an object" -> "o {\n  # c\n  a += 2\n}"
-  ).filterNot((name, _) => Variant.differs(s"duplicatedComment: $name")).foreach { case (name, raw) =>
+  ).foreach { case (name, raw) =>
     test(s"formatter: renders an appended field's comment exactly once: $name") {
       val out = formatted(raw)
       assertEquals(out.count(_ == '#'), 1, s"[$name] the comment must appear once: $out")
@@ -157,15 +155,14 @@ class HoconSpecCoverageSpec extends munit.FunSuite with HoconTestSupport {
       "o {\n  a : 1\n  # one\n\n  # two\n  b : 2\n}"
   )
 
-  commentAboveBlankLine.filterNot((name, _) => Variant.differs(s"commentAboveBlankLine: $name")).foreach {
-    case (name, raw) =>
-      test(s"formatter: never loses a comment: $name") {
-        assert(raw.parses.isSuccess, s"the fixture itself must be valid HOCON: $raw")
-        val out = formatted(raw)
-        assert(out.contains("# one"), s"comment [# one] lost from: $out")
-        assert(out.contains("# two"), s"comment [# two] lost from: $out")
-        assertSameMeaning(out, raw, s"formatting changed the meaning of: $raw")
-      }
+  commentAboveBlankLine.foreach { case (name, raw) =>
+    test(s"formatter: never loses a comment: $name") {
+      assert(raw.parses.isSuccess, s"the fixture itself must be valid HOCON: $raw")
+      val out = formatted(raw)
+      assert(out.contains("# one"), s"comment [# one] lost from: $out")
+      assert(out.contains("# two"), s"comment [# two] lost from: $out")
+      assertSameMeaning(out, raw, s"formatting changed the meaning of: $raw")
+    }
   }
 
   // HeaderSpec pins the exact text; here the header must keep the comment and the meaning.

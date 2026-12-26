@@ -6,7 +6,6 @@ TASK_M2=${HOCON_RESEARCH_M2:-"$REPO/../m2"}
 BUILD=$(mktemp -d)
 trap 'rm -rf "$BUILD"' EXIT
 cd "$REPO"
-scripts/fetch-sconfig-fork.sh
 XDG_RUNTIME_DIR="${HOCON_RESEARCH_RUNTIME:-/tmp}" sbt -Dsbt.boot.server=false \
   -Dmaven.repo.local="$TASK_M2" 'cliJVM/compile' 'show cliJVM/Compile/mainClass' 'export cliJVM/Runtime/fullClasspath' > "$BUILD/build.log" 2>&1 || {
   cat "$BUILD/build.log"; exit 1;

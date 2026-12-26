@@ -32,12 +32,11 @@ script; every GitHub release carries `hocon-fmt.js`.
 3. **Examples**, one button each, each showing one property:
    - a messy config — indentation, spacing, the nested object;
    - includes that survive (the README's example);
-   - comments kept, including one at the end of a line, which moves above;
+   - comments kept, including one at the end of a line;
    - not HOCON at all (an nginx config) — refused as `notHocon`;
-   - a known sconfig defect (`a : [1]` then `a += 2`) — refused as `brokenOutput`, which is the
-     bridge to the contributions below it.
-4. **The work upstream**: the author's pull requests against sconfig and lightbend/config, the
-   defect table, and the state line ("as of …"), from the shipped snapshot refreshed live where
+   - a known sconfig defect (`a : [1]` then `a += 2`) — kept as written.
+4. **The work upstream**: the author's pull requests against sconfig and lightbend/config
+   and the state line ("as of …"), from the shipped snapshot refreshed live where
    GitHub answers; see [site](site.md#the-snapshot-and-the-live-refresh).
 5. **Footer**: the version from BuildInfo, the source at the matching tag (the repository root
    while the version is a SNAPSHOT), GPL-3.0, and a link to [ww86.eu](https://ww86.eu).

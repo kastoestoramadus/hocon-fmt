@@ -20,5 +20,11 @@ checkouts, `Verdict.of(bytes, name)` with default options on the JVM:
 1.4.2 rejects the same 65. By repository: emqx 34, emqx-hocon 26, lagom 2 (archetype templates),
 pekko-connectors 2, alpakka 2, akka 1 (Squid, Mosquitto and BIND configuration).
 
-**Look at again before a release:** `docs/limitations.md`, the release notes and the page's defect
-table still describe refusals of the resolving render that no longer happen.
+`docs/limitations.md`, the release notes and the page no longer list refusals of the resolving
+render; the page's defect table is gone with them, because its rows all format.
+
+sconfig 2.2.0 is built with Scala.js 1.23 and Scala Native 0.5.13, so both plugins move with it.
+Scala.js 1.22 refuses to link it (`IRVersionNotSupportedException`).
+
+**Look at again before a release:** mixed line endings in CRLF files that hold comments, and the
+crash rate that made the Native CLI examine files one by one, last measured on Scala Native 0.5.12.
