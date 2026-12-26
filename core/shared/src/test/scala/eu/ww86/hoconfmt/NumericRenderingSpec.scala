@@ -52,14 +52,12 @@ class NumericRenderingSpec extends munit.FunSuite with HoconTestSupport {
     assertEquals(output.parsedConfig.getString("a"), "1e5")
   }
 
-  if (!Variant.differs("numeric: Infinity")) {
-    test("formatter: keeps an overflow double as the number it was written as") {
-      val source = "a = 1e400"
-      val output = formatted(source)
-      assertEquals(output, "a = 1e400\n")
-      assertEquals(source.parsedConfig.getValue("a").valueType, ConfigValueType.NUMBER)
-      assertEquals(output.parsedConfig.getValue("a").valueType, ConfigValueType.NUMBER)
-      assertEquals(HoconFormatter.format(output), Right(output))
-    }
+  test("formatter: keeps an overflow double as the number it was written as") {
+    val source = "a = 1e400"
+    val output = formatted(source)
+    assertEquals(output, "a = 1e400\n")
+    assertEquals(source.parsedConfig.getValue("a").valueType, ConfigValueType.NUMBER)
+    assertEquals(output.parsedConfig.getValue("a").valueType, ConfigValueType.NUMBER)
+    assertEquals(HoconFormatter.format(output), Right(output))
   }
 }
