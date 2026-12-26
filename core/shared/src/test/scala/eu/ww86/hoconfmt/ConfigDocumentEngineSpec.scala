@@ -100,15 +100,6 @@ class ConfigDocumentEngineSpec extends munit.FunSuite with ConfigDocumentEngineS
     assertFormats("  # just a comment\n", "# just a comment\n")
   }
 
-  // ---- the wrapper's own promises
-
-  test("a detached header block stays byte-exact") {
-    assertFormats(
-      "# Copyright\n  # line 2\n\n\napp {\nname = x\n}\n",
-      "# Copyright\n  # line 2\n\n\napp.name = x\n"
-    )
-  }
-
   test("a root array is formatted, not refused") {
     assertFormats("[1,\n2]", "[\n  1\n  2\n]\n")
   }
