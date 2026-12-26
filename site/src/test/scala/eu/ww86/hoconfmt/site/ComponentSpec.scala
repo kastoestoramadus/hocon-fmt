@@ -182,9 +182,10 @@ class ComponentSpec extends munit.FunSuite {
     assert(scope.contains("Native binaries, npm, PyPI, Mill and sbt 2 plugins follow later"), scope)
     val refusals = find(container, "release-refusals")
     val prose    = refusals.textContent.asInstanceOf[String]
-    assert(prose.contains("310 of 1,257 files (24.7%)"), prose)
+    assert(prose.contains("67 of 1,257 files (5.3%)"), prose)
     assert(prose.contains("parser test fixtures") && prose.contains("not a production prevalence estimate"), prose)
-    assert(prose.contains("not been reviewed by hand") && prose.contains("second release"), prose)
+    assert(prose.contains("Lightbend's parser rejects 65 of them too"), prose)
+    assert(!container.textContent.asInstanceOf[String].contains("playground's fork"))
     assert(prose.contains("include \"defaults.conf\", zone = \"us\""), prose)
     assert(prose.contains("The document engine keeps the include and field on their original line"), prose)
     assert(prose.contains("The command line and playground use the same engine"), prose)
@@ -212,10 +213,7 @@ class ComponentSpec extends munit.FunSuite {
     )
     val summary = children(upstream).head
     assertEquals(summary.nodeName.asInstanceOf[String], "SUMMARY")
-    assert(
-      upstream.textContent.asInstanceOf[String].contains("What the formatter refuses"),
-      "the lists and the table are all there, only hidden"
-    )
+    assert(children(upstream).size > 1, "the content is all there, only hidden")
     val _ = root.unmount()
   }
 

@@ -225,8 +225,7 @@ object LibraryDefects {
       )
     log.success(
       "All library-defect suites pass. An upstream fix has landed: drop the matching refusal in " +
-        "HoconFormatter, its SconfigDefectsSpec case and its docs/limitations.md entry, and " +
-        "recheck the UPSTREAM-SCONFIG notes."
+        "HoconFormatter, its SconfigDefectsSpec case and its docs/limitations.md entry."
     )
   }
 }

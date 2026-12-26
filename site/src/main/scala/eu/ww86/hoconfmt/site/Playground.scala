@@ -260,7 +260,7 @@ object Playground {
   private def settledText(input: Signal[String], first: String, debounceMs: Int): Signal[String] =
     input.distinct.changes.debounce(debounceMs).startWith(first).distinct
 
-  // UPSTREAM-SCONFIG: resolved trees still need the legacy ordering options until upstream
+  // Resolved trees still need the legacy ordering options until upstream
   // offers a non-deprecated origin-order render API; document formatting cannot recover that order.
   @scala.annotation.nowarn("cat=deprecation")
   private def resolvedRenderOptions: ConfigRenderOptions =

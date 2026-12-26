@@ -261,15 +261,6 @@ A `.hocon-fmt.conf` choosing `:` or `=`, indentation, and whether to flatten sin
 objects. Every channel would read it from the project root. Pointless while sconfig decides the
 output.
 
-### Keep comments above a blank line in the command line too (M)
-
-The command line and plugins already keep leading licence headers and banners verbatim via
-the preserved preamble. Detached comments elsewhere still need the option the project page
-runs on its sconfig fork; the command line and the plugins wait for sconfig to release that
-option (ekrich/sconfig#646/#647) and then flip. **Code:** see
-[the investigation](investigations/blank-line-comments.md) and `docs/site.md`, "Returning to
-upstream sconfig".
-
 ### Skip unchanged files (S)
 
 A cache of content hashes, as scalafmt keeps, so a large repository checks in milliseconds. Only

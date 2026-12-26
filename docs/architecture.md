@@ -64,13 +64,10 @@ parsing and input-byte costs remain separate limitations.
    survive encoding or parse again is `Refusal.BrokenOutput`; output that changes again is
    `Refusal.UnstableOutput`. Input
    sconfig cannot read is `Refusal.NotHocon`. The second pass comes first among the text checks
-   because it judges sconfig's mis-renderings wholesale:
-   an unresolved merge renders as a banner of comments nobody wrote, and that banner growing on
-   every pass is the sharper reason to refuse the file than the comments it invented.
+   because output that does not settle is the sharper reason to refuse a file.
 4. The output's comment multiset must be the source's, exactly: a comment dropped or printed twice
-   is `Refusal.LostComment`. A difference alone would miss the second kind — sconfig's `+=`
-   desugaring copies the comment of the appended field onto both halves of the expansion — and a
-   comment nobody wrote is as much a change to the file as a lost one.
+   is `Refusal.LostComment`. A comment
+   nobody wrote is as much a change to the file as a lost one.
 5. The include statements must come back, spelled the same up to whitespace and where the source
    put them (`Refusal.LostInclude`, `Refusal.MovedInclude`). The engine writes include statements
    itself, so the check is the order itself: the statements, whitespace collapsed, must appear in
@@ -233,8 +230,7 @@ The page used to differ here: `coreSite` ran the core on a sconfig fork with the
 (ekrich/sconfig#646, draft #647) and carried unattached blocks through a placeholder field
 (`CommentCarrier`, `Carried`, `PlaceholderTree`). Owner decision 2026-10-31 (no site users, the page
 follows the command line): the page runs the published core, and that project, the carrier and its
-placeholder machinery are deleted (task 1174). The fork itself stays, for `ConfigDocument.format`
-only (#655, not in released sconfig yet); `docs/site.md` has the remaining revert.
+placeholder machinery are deleted (task 1174). Every module runs on released sconfig since 2.2.0.
 
 ## Platforms
 
@@ -251,7 +247,7 @@ was measured then and the checks to repeat on upgrades.
   `(?<!\w)include`, indices compared in code rather than with `\1`, and a lent newline rather than
   `(?m)^`. The suites running on every platform are what enforce it.
 - **Scala.js**: sconfig cannot parse text containing an `include` there (`NotImplementedError`),
-  which is why the output check parses the masked form. Do not "simplify" that back.
+  which is why no check resolves the output.
 - **java.time**: neither the Scala.js nor the Scala Native javalib has it, and sconfig needs it.
   `core` declares sjavatime `Provided`, as sconfig does, so an application supplies exactly one
   implementation; the CLI gets scala-java-time through cats-effect. Two implementations of the same

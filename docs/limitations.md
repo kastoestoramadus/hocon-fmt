@@ -17,108 +17,46 @@ or a value concatenation may be kept as written. The site's Resolved pane instea
 values with includes unloaded and environment variables disabled. It keeps source key order,
 but resolution collapses duplicate definitions, substitutes values, omits comments, and may
 normalize those spellings or reject a value the document parser can preserve (for example,
-`a : [1]suffix`). The current fork already rejects malformed Unicode escapes such as
-`"\u+041"` during document parsing; keeping spelling does not bypass syntax validation. This difference
-is a preview limitation, not a new formatter refusal; Formatted retains the original document.
+`a : [1]suffix`). This difference is a preview limitation, not a new formatter refusal; Formatted retains the original document.
 
 ## Refusals in v0.1.0
 
 The first release is the JVM core and the sbt 1.x, Gradle and Maven plugins. Native binaries,
-npm, PyPI, Mill and sbt 2 plugins follow later. v0.1.0 ships with the current refusal list:
-the formatter refuses files it cannot prove safe. The list has not been reviewed by hand yet;
-the second release tightens it. Refusal never writes or breaks a file.
+npm, PyPI, Mill and sbt 2 plugins follow later. The formatter
+refuses a file it cannot parse or cannot prove safe. Refusal never writes or breaks a file.
 
-The JVM `--check` corpus refresh on 2026-10-13 at `c94d49e` measured **310 refusals out of
-1,257 files (24.7%, rounded)**, with 869 files needing formatting and 78 already formatted.
-It used 24 public repositories at pinned commits. The corpus includes parser test fixtures
-and non-HOCON `.conf` files, so this is not a production prevalence estimate. These are JVM
-CLI verdicts, not a measurement of the fork-backed playground. The measurement and source
-files are recorded in [the improvement log](improvement-log/2026-10-13-release-scope-and-refusals.md).
+Measured on the JVM on 2026-12-26 with sconfig 2.2.0, on the 1,257 `.conf` files of 24 public
+repositories at pinned commits: **67 refused (5.3%)**, 911 needing formatting, 279 already
+formatted. 65 of the 67 are `NotHocon`, and lightbend/config 1.4.2 rejects the same 65; the other 2
+are `NotUtf8`. The set includes parser test fixtures and `.conf` files of other programs, so this is
+not a production prevalence estimate. The same files gave 310 refusals (24.7%) on 2026-10-13, before
+the document engine: [that measurement](improvement-log/2026-10-13-release-scope-and-refusals.md).
 
-For example, `include "defaults.conf", zone = "us"` is refused when formatting would move
-the include across the field, potentially changing which value wins. File runs report the refusal and leave the original bytes
-untouched. The playground uses a fork with the same-line ordering fix and formats this input
-with the include still before `zone`. The full reproduction is under [moved includes](#sconfig-defects-the-formatter-refuses).
+## What the output checks still guard
 
-## Comment order on repeated keys
+The formatter hands the text to sconfig's document engine, `ConfigDocument.format`, which keeps
+every statement and comment as written: `+=`, self-references, overrides such as `x = ${?ENV}` after
+a default, concatenations, includes, repeated keys and comments anywhere in the file. No parseable
+input is known to trip the checks below when it is read from a file. They stay so that an engine
+regression refuses a file instead of damaging it:
 
-When a key appears more than once, plain sconfig 2.0.0 merges the objects and gathers their
-comments above the merged key in reverse order. The comment check compares which comments are
-present, not their order, so such a file is accepted. For example, `# first`, `a { x = 1 }`,
-`# second`, `a { y = 2 }`, `# third`, `a { z = 3 }` formats to `# third`, `# second`, `# first`,
-then one `a` with `x`, `y` and `z`. No comment is lost; they stay in the file, only their order
-changes, and a marker comment may end up away from the lines it bracketed. This hits a small share
-of the files that format today. It is not refused in v0.1.0; the second release is expected to
-refuse or preserve it.
+- `BrokenOutput`: the output does not parse again, or cannot be encoded as UTF-8. A caller of the
+  String API reaches the second by passing a raw unpaired surrogate; the escape `"\ud83d"` is kept
+  as written and formats.
+- `UnstableOutput`: a second pass would change the output.
+- `LostComment`: a comment is missing or printed twice.
+- `LostInclude`, `MovedInclude`: an include statement is missing, added, or in another order.
 
-## sconfig defects the formatter refuses
+`ShadowedByInclude` and `ReservedName` stay in the API for existing callers; nothing produces them.
 
-The refused defects below are reproduced with a bare sconfig parse-render round trip, with no
-code of ours involved. `format` verifies its own output and returns a `Refusal`, so no integration
-writes the file. The same defect suite also tracks the accepted numeric limitation below.
+`SconfigDefectsSpec` (`sbt libraryDefects`) tracks defects of sconfig itself. Most concern
+`Config.render`, which only the page's Resolved pane uses. Two reach the formatter:
 
-Each has a **failing** test in `SconfigDefectsSpec` asserting what sconfig ought to produce. The
-plain-equivalent cases first assert that both forms resolve to the same value; the numeric cases
-compare string conversion or value type before and after rendering. A failure therefore prints a diff ready to paste into an upstream issue. Run them with
-`sbt libraryDefects`, on all three platforms (plus the separate JVM detached-comment guard).
-The 10,000-level library reproduction added for the depth guard was run only on the JVM;
-Native deep-input reproductions require a process timeout and memory cap.
-When a sconfig release fixes one, its test turns green: update the corresponding refusal or
-numeric output pin and the entry here. The numeric cases below remain accepted. sconfig 2.0.0
-was tried on 2026-09-25: the regular suites pass on it, and the defects then known remain.
-
-Rendered as text that cannot be read back safely (`Refusal.BrokenOutput`) — the inputs below are
-the shapes while the merge stands alone, and a field beside the merge or a leading comment can flip the verdict
-([which one](#re-parseable-but-not-a-fixed-point-refusalunstableoutput)):
-
-- **`+=` field separator**: `a : [1]` then `a += 2`
-- **Self-referential substitution**: `a : 1` then `a : ${a}`
-- **Array concatenation with a substitution**: `path = [ /bin ]` then `path = ${path} [ /usr/bin ]`
-- **String concatenation with a substitution**: `path : "/bin"` then `path : ${path}":d"`
-- **Nested self-reference**: `foo : { a : 1 }` then `foo : ${foo.a}`
-- **Object concatenation with a substitution**: `g { x = 1 }` then `e = ${g} { name = "east" }`,
-  the ordinary config-inheritance idiom. The one worth reporting upstream first: short, obviously
-  wrong, and common.
-- **A one-field object inside an array that does not fit on one line** loses its braces: holding
-  a substitution, `a : [ { b : ${?X} } ]` renders as `a = [ b = ${?X} ]`; so does one whose field is
-  an object and that holds a comment. Two fields, or a field that fits on one line, keep them.
-- **An unpaired surrogate escape in a value or quoted key**, such as `a = "\ud83d"` or
-  `"\udc00" = 1`: sconfig renders the raw UTF-16 half instead of an escape. The in-memory text
-  parses again, but the UTF-8 encoder replaces the half with `?`, corrupting the written file.
-  The output check refuses it before encoding. A paired escape (`"\ud83d\ude00"`) formats;
-  backslash escapes in triple-quoted strings and comments remain literal text and format too.
-  String API callers can also supply raw unpaired halves in those contexts or an include target;
-  output containing one is refused. No rendering workaround is applied.
-  Only the adjacent spelling of a pair formats: `a = "\ud83d" "\ude00"` concatenates two
-  strings, renders as two halves separated by a space, and is refused for the same reason.
-
-Rendered without a comment, or with it twice (`Refusal.LostComment`); a comment has no meaning to
-compare, so only this check notices, and it compares the input's comments with the output's as
-multisets — a comment is refused as much when the output prints it twice as when it drops it.
-sconfig attaches a comment to the field after it; one that ends up attached to no field is
-dropped:
-
-- **A comment no field follows**: after the last field of the file or of an object, and every
-  comment of a file that holds nothing else.
-- **A comment on an appended field**: `# c` above `a += 2` is copied onto both halves of the
-  desugared expansion — above the key and again inside the appended array — so the output holds a
-  comment the author never wrote. Found in 12 of the 1,257 corpus files, all of them `+=` fields;
-  eight of them formatted before the multiset check, and the write would have added a second copy
-  of the comment. `SconfigDefectsSpec` pins the library's rendering of the same input.
-- **A comment a blank line follows**: the blank line ends the attachment, so the comment is
-  dropped although a field does come after it, and a blank line inside a comment block takes the
-  part above it with it. This is what real files hit, since nearly all open with a licence header
-  or a banner followed by a blank line: 20 of 23 reference.conf files from Akka, Pekko, Play,
-  Kamon, Gatling and ssl-config are refused over one, 343 of their 5692 comments lost; so are
-  263 of the 265 `.conf` files in the scala/community-build, which each open with `// <repo url>`
-  and a blank line — strip those comment blocks and 261 of the 265 format. Nothing on sconfig
-  main, among its open pull requests, or on the sHOCON `bugs-comments` branch fixes it (checked
-  2026-10-08), and the gap is the same on sconfig 2.0.0.
-  **A block at the very top of the file, a blank line under it, is kept by the command line** as a
-  [preserved preamble](#the-preserved-preamble); everywhere else in the file these still refuse.
-  The project page's playground runs on a sconfig fork that keeps them and masks the rest, see
-  below; the investigation is in
-  [investigations/blank-line-comments.md](investigations/blank-line-comments.md).
+- **A carriage return stays in a comment.** In a file with CRLF line endings, lines ending in a
+  comment keep `\r\n` (the file's last line aside) while the others get `\n`, so the output has mixed line endings.
+- **A signed unicode escape is accepted.** `"\u+041"` is not valid HOCON, but sconfig 2.2.0 reads it
+  and the formatter keeps it as written
+  ([ekrich/sconfig#640](https://github.com/ekrich/sconfig/pull/640)).
 
 ## Excessive nesting
 
@@ -352,117 +290,6 @@ users, the page follows the source order and the CLI): the playground runs the p
 there is no input the page formats and the command line refuses, or the reverse. What the command
 line refuses above is what the page refuses.
 
-Blank lines meet the same blind spot outside a preserved preamble: the parse tree holds values and
-their comments and nothing else, so blank lines are not kept at all — formatting the reference.conf
-corpus turns 1713 of its 11132 lines into 0. That is spacing rather than a comment, so the checks
-pass and the output is accepted.
-
-Dropped with its object, moved across a field, or shadowed (`Refusal.LostInclude`,
-`Refusal.MovedInclude`, `Refusal.ShadowedByInclude`): none of these refusals is reachable on the
-document engine. A resolving parse deletes an include and renders only the surviving definitions,
-so the formatter once refused, before the engine, an include in an object a later definition of
-the key replaces (`o { include "x.conf" }` then `o : 5`); an include that shared a line with
-fields, which a resolving render ordered unpredictably so a later field could resolve to the
-included value (`include "defaults.conf", zone = "us"`); and — most conservatively, because the
-included file cannot be read at format time — a definition the merge dropped beside an include on
-a path it may write (`include "f.conf"` defining `o.retained`, then `o = 3`, `o.c = 7`), in an
-object, an empty object, or any piece of a concatenation, where the merged tree cannot say which
-definition a path and line belong to. An independent review found 18 sources of the object-piece
-shape, every one resolving differently once formatted by that pipeline; the guard refused them
-wholesale rather than guess.
-
-The document engine (2026-10-23; masking and shadow guard retired 2026-10-24) made the whole
-family moot: it keeps every statement node — includes, duplicate definitions, `+=`,
-substitutions — writes them where they stand, and never loads an include. The shapes above
-format: every definition is kept, a same-line include stays in front of whatever shared its line
-(pinned in `IncludeOrderSpec`), and the duplicate report names a scalar definition a later one
-replaces. The two `catalogue/include-shadowed-by-*` examples, refused since the research task,
-format now. The guards stay for an engine regression: `LostInclude` and `MovedInclude` compare
-the statements the source gave with the ones the output carries (`IncludeStatements`, whitespace
-collapsed), a 13,272-case corpus sweep on the engine refused none, and a test seam that injects
-a losing render is what exercises them. `Refusal.ShadowedByInclude` and `Refusal.ReservedName`
-stay on the wire for enum consumers; the published core produces neither (the site's comment
-carrier still fires `ReservedName` for its own placeholders).
-
-Re-parseable, but not a fixed point (`Refusal.UnstableOutput`):
-
-- **A merge a definition leaves behind**: `a : 1` then `a : ${a}`, or `a : [1]` then `a += 2`,
-  can render as an unresolved-merge banner that parses but changes again on the next pass
-  (`Refusal.UnstableOutput`). A syntax check alone misses this. For the self-reference, a field
-  before the merge (`b : 2` above `a : 1`), a field after it at the root (`name = app`), or a
-  leading comment (`# c`) gives this verdict; the BrokenOutput list names the merge-alone shape, and
-  the paragraph below gives the measured examples.
-- **A cycle written over definitions**: the specification's self-referential example, `a : 1`,
-  `b : 2`, `a : ${b}`, `b : ${a}`, renders the same banner. A cycle between bare names, with no
-  other definition of either key, does not refuse at all: `a : ${b}` with `b : ${a}` formats to
-  the fixed point `a = ${b}`, `b = ${a}`, the second pass changes nothing, and resolution fails
-  with the same cycle complaint on the input and the output — nothing is hidden, and there is no
-  cycle detection to promise.
-- **Env override**: `host = localhost` then `host = ${?HOST}`. Alone, at the file root or inside an
-  object, it is `Refusal.BrokenOutput`: the banner does not even parse. With a field before it
-  (`z = 1` above), a leading comment (`# c` above), or a field after it at the root (`name = app`),
-  it is `Refusal.UnstableOutput`: the banner parses and changes again on the next pass. The most common idiom in
-  Lightbend-style config: 357 of 1,650 real files from GitHub are refused for it. The fixed-point
-  fix is [ekrich/sconfig#598](https://github.com/ekrich/sconfig/pull/598), merged 2026-09-30, and
-  sconfig v2.1.0 (2026-10-12) carries it. The render-option follow-up
-  [#600](https://github.com/ekrich/sconfig/pull/600) remains open, awaiting review and merge.
-  Verified with `gh` on 2026-10-14: #598 `MERGED`, #600 `OPEN`, latest release v2.1.0
-  (2026-10-12). The playground fork includes #598; the published core still depends on sconfig
-  2.0.0, so the refusal stands until the dependency is upgraded and the pins re-checked.
-
-Both refuse, and no refused file is written; which refusal a substitution merge earns depends on
-the shape of the file around it, not only on the defect. Four measured inputs, with sconfig 2.0.0:
-
-- `a : 1` then `a : ${a}`, alone: `Refusal.BrokenOutput`
-- `b : 2`, `a : 1`, `a : ${a}`: `Refusal.UnstableOutput`, a field before the merge flips it
-- `a : 1`, `a : ${a}`, `name = app`: `Refusal.UnstableOutput`, a field after the merge at the root flips it
-- an object `o` holding `a = 1` then `a = ${a}`, followed by `name = x` after the object:
-  `Refusal.BrokenOutput`; a sibling after the enclosing object does not flip it
-
-The object concatenation (`g { x = 1 }` then `e = ${g} { name = "east" }`) and the nested
-self-reference (`foo : { a : 1 }` then `foo : ${foo.a}`, with `name = app` after them) stay
-`Refusal.BrokenOutput` in the shapes measured. These
-examples are not a rule for every shape: the kind is pinned input by input in `HoconSpecCoverageSpec`.
-
-Which refusal a defect gets, or whether it is refused at all, can depend on the options: the same
-tree renders differently with `simplify-nested-objects = false`. Pinned over the examples in
-`ExamplesSpec`; a file that is refused under one style is not thereby shown to format wrongly under
-another, but nothing here promises the options agree:
-
-- `catalogue/sconfig-defect` and `catalogue/env-override-root-not-parseable` are
-  `Refusal.BrokenOutput` with the default nesting and `Refusal.UnstableOutput` without it.
-- `catalogue/object-substitution-then-field` (`x = ${t} { b = 2 }`) is `Refusal.BrokenOutput` with
-  the default nesting and formats without it.
-
-`Refusal.ReservedName`: retired from the published core's formatting with the masking pass
-(2026-10-24). It used to refuse, when a file held an `include`, any other literal `__INCLUDE_`
-spelling, or a key or value parsing to one (including adjacent quoted or unquoted token
-concatenations, and case-insensitive `\u005f` underscore escapes even in comments and
-triple-quoted strings) — restoring user text as a placeholder would have corrupted it silently.
-The document engine masks nothing and keeps comments and statements verbatim, so the spelling is
-harmless and those files format. The refusal stays on the wire; nothing in the repository fires
-it any more since the site's comment carrier went (task 1174).
-
-Rejected at parse time although the specification allows them (`Refusal.NotHocon`):
-
-- **An array at the file root**: `[ "a", "b" ]`
-- **The `[]` env-variable list suffix**: `${MY_LIST[]}`
-
-Scala.js only:
-
-- **An object nested 32 or more deep** renders as text that fails to parse ("empty path") and is
-  refused (`Refusal.BrokenOutput`). 31 levels are fine. A dotted path of 33 or more segments
-  (`k0.k1. ... .k32 = 1`) does not parse at all on Scala.js (`BugOrBroken: empty path`), while it
-  parses on the JVM and Native. Both failures come from Scala.js's `java.util.ArrayDeque`, which
-  loses elements when it grows while wrapped (33 pushes):
-  [scala-js/scala-js#5439](https://github.com/scala-js/scala-js/issues/5439), fixed by
-  [#5440](https://github.com/scala-js/scala-js/pull/5440) (merged on 2026-10-11, milestone 1.23.0, not yet released).
-  Reported as [ekrich/sconfig#648](https://github.com/ekrich/sconfig/issues/648); these limitations
-  go away with a Scala.js release containing the fix.
-
-- **Parsing text containing an `include`** throws `NotImplementedError`. See
-  [architecture](architecture.md#platforms) for why the formatter is unaffected.
-
 ## What the duplicate report does not claim
 
 The report says a key's earlier definition takes no effect; it says nothing where the earlier
@@ -493,41 +320,19 @@ value can still matter, and it reads one text at a time.
 
 ## Intentional normalisations
 
-These changes come from sconfig's renderer and the formatter's text handling. Original spelling
-is not kept. Most preserve meaning; numeric rendering has the known limitation below. Pinned in
-`HoconSpecCoverageSpec` and `NumericRenderingSpec`:
+The engine changes layout, not the text of a key, value, string or comment; spaces before the closing
+brace of a substitution are dropped (`${x }` becomes `${x}`) and runs of spaces in an include collapse.
+Pinned in `ConfigDocumentEngineSpec` and `HoconSpecCoverageSpec`:
 
-- `//` comments become `#`
 - `:` becomes `=` — the default separator, and `:` on request (`--separator :`, or a
-  [`.hocon-fmt.conf`](usage.md#style-the-separator-and-friends))
-- nested objects are flattened to path keys (`setSimplifyNestedObjects`)
-- triple-quoted strings become escaped single-line strings
-- `+=` appends become the specification's expansion, the same value (`a += 2` renders as
-  `a = ${?a}[`, with the `2` indented on the next line and the `]` on its own — what
-  `examples/catalogue/messy/expected/default.conf` pins, not `a = ${?a}[2]` on one
-  line): sconfig renders the expanded form, keeping no trace of the shorthand (an append after an
-  earlier definition of the key is instead the `+=` field-separator defect above, and is refused)
-- **Numbers converted to strings can change.** The renderer rewrites numbers to their canonical
-  spelling: `1e5` becomes `100000`, `1.0` becomes `1`, and `0.10` becomes `0.1` (`1.5e3` becomes
-  `1500`). With `a = 1e5` and `b = ${a}ms`, `b` then resolves to `"100000ms"` instead of
-  `"1e5ms"`. This also happens one substitution away (`b = ${a}`, `c = ${b}ms`) and beside an
-  include. If only another file concatenates the number, no check reading one text can see that
-  use; the formatter does not read included files. A consumer's `getString("a")` changes from
-  `"1e5"` to `"100000"` even without a substitution. `1e400` becomes `Infinity`, which re-reads
-  as a string rather than a number. These cases are **not refused for changed numeric spelling,
-  string conversion, or the `Infinity` type change**; the usual comment, include, parseability
-  and stability checks still apply. This is a known renderer limitation, reported as
-  [ekrich/sconfig#654](https://github.com/ekrich/sconfig/issues/654); Lightbend config 1.4.9
-  produces byte-identical rendering for these numeric cases. `NumericRenderingSpec` pins the
-  formatter's accepted output so a renderer fix calls for updated expectations.
-- unicode escapes are resolved (`\u0041` becomes `A`)
-- line endings become `\n`, and a UTF-8 byte-order mark is dropped
-- a comment at the end of a line moves to its own line above
-
-## Refused although valid
-
-- **A value starting with the word `include` followed by a quoted string**, `a : include "x"`:
-  the concatenation is read as a directive, and the file is refused as `Refusal.NotHocon`.
+  [`.hocon-fmt.conf`](usage.md#style-the-separator-and-friends)); an object is written `key {`
+- nested objects with a single field are flattened to a path, `a { b { c = 1 } }` to `a.b.c = 1`,
+  unless a comment, an include or `+=` stands inside (`--no-simplify-nested-objects` keeps them)
+- several blank lines become one; those at the start of the file or next to a brace are dropped
+- commas at the end of a line are dropped; a value on the line after its separator is joined to it
+- trailing whitespace goes, and a file that holds anything ends with one newline
+- line endings become `\n`, except after a comment (see above) and inside triple-quoted strings
+- a UTF-8 byte-order mark is dropped
 
 ## Other formats a file's name promises
 
@@ -590,21 +395,7 @@ renderer is still the slow part on Scala.js. Current numbers: `scripts/bench.py 
 
 ## What depending on sconfig means for your files
 
-The published formatter uses sconfig to read values and print them again. That value tree loses
-some source details: detached comments outside the preserved leading preamble, comments at the
-end of objects/files, and definitions hidden by later definitions. The formatter checks for lost comments, broken output
-and unstable output and leaves those files unchanged. This protects your file; a refusal is not a
-claim that your valid HOCON is wrong. The playground temporarily keeps more comments than the CLI.
-
-Default-plus-environment overrides and some substitution/object/array combinations also hit renderer
-limitations. Several fixes are merged upstream but not released; the ledger above names them. We will
-re-check them when upgrading rather than silently enable formatting because a newer version compiles.
-
-The one known safety gap the research left behind — an overridden definition beside an include
-disappearing while its include remains, so the formatter wrote a file whose meaning silently
-changed — is closed by the document engine rather than by a refusal (2026-10-24): the definition
-no longer disappears, every statement is kept, and the duplicate warning names the override. The
-two inputs that reproduced the gap are in the catalogue and format now; the
-[research probes](research/formatters/REPORT.md#probe-results) keep the inputs with their recorded
-refusals, dated as history. Tell us if a file is refused that you think is safe, including the
-smallest input and the formatter version. No upstream issue is posted by the research task.
+sconfig decides what parses and how the output is laid out. A file it cannot read is refused with
+its parser's message, and the checks above compare its output with your file before anything is
+written. A refusal is not a claim that your HOCON is wrong. Tell us if a file is refused that you think is safe, including the
+smallest input and the formatter version.
