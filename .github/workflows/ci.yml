@@ -21,6 +21,7 @@ jobs:
   # because a needed job failed may not block a merge, so the branch ruleset should require
   # `changes` beside the jobs it already lists; no job below is renamed.
   changes:
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     outputs:
       code: ${{ steps.diff.outputs.code }}
@@ -74,6 +75,7 @@ jobs:
   release-guards:
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -93,6 +95,7 @@ jobs:
   build:
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    timeout-minutes: 25
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -139,6 +142,7 @@ jobs:
   sbt-plugin:
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -157,6 +161,7 @@ jobs:
   sbt2-plugin:
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -175,6 +180,7 @@ jobs:
   gradle-plugin:
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -199,6 +205,7 @@ jobs:
   java-api:
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -225,6 +232,7 @@ jobs:
   maven-plugin:
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -249,6 +257,7 @@ jobs:
   mill-plugin:
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -273,6 +282,7 @@ jobs:
   pre-commit:
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -297,6 +307,7 @@ jobs:
   cli-acceptance:
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -323,6 +334,7 @@ jobs:
   benchmarks:
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -368,6 +380,7 @@ jobs:
   coverage:
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
