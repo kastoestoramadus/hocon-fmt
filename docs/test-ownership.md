@@ -50,7 +50,7 @@ The Java/plugin/acceptance counts were checked from source registration only.
 
 | suite (where) | cases | class | notes |
 |---|---:|---|---|
-| `SconfigDefectsSpec` (core/shared) | 32 | SCONFIG | bare library calls; 2026-10-16: 31 red JVM, 32 red JS, 30 red Native (one skipped); includes two parse-cost cases |
+| `SconfigDefectsSpec` (core/shared) | 34 | SCONFIG | bare library calls; 2026-12-26 on sconfig 2.2.0: 25 red on the JVM and on JS, Native not counted; includes two parse-cost cases |
 | `HoconSpecCoverageSpec` (core/shared) | 48 | 17 SCONFIG / 31 MIXED | normalised 8 + supported 9 SCONFIG; the other 31 are refusal and comment groups, MIXED |
 | `HoconFormatterInvariantsSpec` (core/jvm-native) | 22 | OURS / MIXED | idempotence, re-parse, discovery, meaning, marker-like input kept as written |
 | `FormatterPropertiesSpec` (core/shared) | 18 | OURS / MIXED | 1000 successful checks per property by default; option-matrix properties cover 8 styles |
@@ -59,7 +59,7 @@ The Java/plugin/acceptance counts were checked from source registration only.
 | `ExamplesSpec` (core/shared) | 31 | 23 OURS / 8 MIXED | one case per example (23) plus 8 suite tests |
 | `IncludeDetectionSpec` (core/shared) | 23 | OURS | the detection contract |
 | `IncludeOrderSpec` (core/shared) | 17 | OURS | the include stays in place: what formats now that the engine keeps statement order (`MovedInclude` stays as a guard) |
-| `UnresolvedMergeSpec` (core/shared) | 24 | 8 OURS / 16 MIXED | variant rendering under include |
+| `UnresolvedMergeSpec` (core/shared) | 24 | 8 OURS / 16 MIXED | an unresolved merge under an include stays as written |
 | `VerdictSpec`, `OptionsSpec`, `FormatOptionsSpec` (core/shared) | 55 | OURS | verdicts, pinned options, config parsing |
 | `GoldenFileSpec` (core/jvm-native) | 3 | OURS | our output, byte for byte |
 | `ShowcaseSafetySpec`, `TryAndFutureSpec` (core/shared) | 3 | OURS | |

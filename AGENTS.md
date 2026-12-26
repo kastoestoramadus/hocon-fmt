@@ -11,7 +11,7 @@ sbt test                  # core + cli on JVM, Scala.js, Scala Native, web, and 
 sbt coverageJvm           # statement and branch coverage on the JVM (reports under */target/scala-*/scoverage-report; not a gate)
 sbt crossCompile          # compile every platform's tests; needs neither Node nor clang
 sbt scalafmtAll scalafmtSbt  # format; CI runs scalafmtCheckAll scalafmtSbtCheck
-sbt libraryDefects        # SconfigDefectsSpec on every platform: red by design, 31 (JVM), 32 (JS), 30 (Native);
+sbt libraryDefects        # SconfigDefectsSpec on every platform: red by design, 25 of 34 on the JVM and on JS
 sbt sbtPluginTest         # sbt plugin, scripted (slow: a fresh sbt per test)
 sbt sbt2PluginTest        # the same plugin under sbt 2.0.10, scripted (slow)
 sbt coreJVM/publishM2 javaApi/publishM2  # needed before the Gradle and Maven builds
@@ -68,7 +68,7 @@ Details and the reasons behind them: [docs/architecture.md](docs/architecture.md
   libraries belong in `cats` and `cli`. All JVM plugins use the Java API. sbt and Mill read its
   records reflectively through isolated loaders; never import core Scala types into either plugin.
   Mill isolation is enforced by `HoconFormatterModuleSpec` and the real Mill integration suite.
-- **Do not "fix" the intentional normalisations** (`//` to `#`, `:` to `=` by default, flattened paths, …)
+- **Do not "fix" the intentional normalisations** (`:` to `=` by default, flattened paths, …)
   listed in [docs/limitations.md](docs/limitations.md).
 - **One version everywhere**: see [docs/releasing.md](docs/releasing.md) for the six places.
 

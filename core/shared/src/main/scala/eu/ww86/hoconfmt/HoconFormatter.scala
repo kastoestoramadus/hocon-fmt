@@ -194,8 +194,7 @@ object HoconFormatter {
     * will not parse again would replace a valid config with a broken one; and a formatter that is
     * not a fixed point keeps producing diffs on unchanged files. A raw unpaired surrogate parses
     * in a String but cannot survive UTF-8 encoding, so check the output before the second pass
-    * reads it. Parsing alone would not do:
-    * sconfig renders an unresolved merge as a comment banner that parses but grows on every pass.
+    * reads it.
     *
     * The include statements in the second pass's input are the ones the first pass's output
     * carries verbatim, and resolving them would reach for the filesystem, which says nothing
@@ -260,17 +259,12 @@ object HoconFormatter {
   }
 
   /** Every comment of the source, as many times as it occurs: the output must carry exactly the
-    * multiset of the input, no comment dropped and none printed twice. A difference alone misses
-    * the second kind — sconfig's `+=` desugaring copies the comment of the appended field onto
-    * both halves of the expansion — and a comment nobody wrote is as much a change to the file as
-    * a lost one. The refusal names the first comment in source order whose count differs, a loss
-    * before a duplicate.
+    * multiset of the input, no comment dropped and none printed twice: a comment nobody wrote is as
+    * much a change to the file as a lost one. The refusal names the first comment in source order
+    * whose count differs, a loss before a duplicate.
     *
-    * Judged after the second pass, as the include's place is: a file sconfig mis-renders is refused
-    * for that first. The rendering of an unresolved merge is a banner of comments nobody wrote,
-    * which would otherwise be read here as a duplicate the author is not to blame for; the banner
-    * also grows on every pass, so the second pass catches it, and the file is refused as output
-    * that will not settle rather than as a comment changed.
+    * Judged after the second pass, as the include's place is: output that does not settle is
+    * refused for that first.
     */
   private def commentsKept(source: String, formatted: String): Either[Refusal, Unit] = {
     val before = HoconText.comments(source)
