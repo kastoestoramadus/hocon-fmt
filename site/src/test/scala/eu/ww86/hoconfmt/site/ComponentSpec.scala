@@ -182,9 +182,10 @@ class ComponentSpec extends munit.FunSuite {
     assert(scope.contains("Native binaries, npm, PyPI, Mill and sbt 2 plugins follow later"), scope)
     val refusals = find(container, "release-refusals")
     val prose    = refusals.textContent.asInstanceOf[String]
-    assert(prose.contains("310 of 1,257 files (24.7%)"), prose)
+    assert(prose.contains("67 of 1,257 files (5.3%)"), prose)
     assert(prose.contains("parser test fixtures") && prose.contains("not a production prevalence estimate"), prose)
-    assert(prose.contains("not been reviewed by hand") && prose.contains("second release"), prose)
+    assert(prose.contains("Lightbend's parser rejects 65 of them too"), prose)
+    assert(!find(container, "limits").textContent.asInstanceOf[String].contains("fork"))
     assert(prose.contains("include \"defaults.conf\", zone = \"us\""), prose)
     assert(prose.contains("The document engine keeps the include and field on their original line"), prose)
     assert(prose.contains("The command line and playground use the same engine"), prose)
