@@ -2,7 +2,7 @@
 
 A formatter for [HOCON](https://github.com/lightbend/config/blob/main/HOCON.md) configuration
 files: plugins for sbt, Gradle and Maven and a command line tool, all running one Scala 3 core.
-Native binaries, npm and PyPI packages, pre-commit hooks and a Mill plugin follow later; the sbt
+The Gradle plugin follows the first release at the same version. Native binaries, npm and PyPI packages, pre-commit hooks and a Mill plugin follow later; the sbt
 plugin is built and tested for sbt 2 as well, and that flavour is published after the first release.
 
 ```
@@ -26,7 +26,8 @@ app {
 
 ## What v0.1.0 covers
 
-The first release is the JVM core and the sbt 1.x, Gradle and Maven plugins. The sbt plugin for
+The first release is the JVM core and the sbt 1.x and Maven plugins. The Gradle plugin follows at
+the same version, once the Plugin Portal has accepted it. The sbt plugin for
 sbt 2 is built and tested but published later, together with Native binaries, npm, PyPI and Mill. v0.1.0 ships
 with one rule for refusals: a file the formatter cannot parse, or cannot prove safe to write, is
 left alone. On 1,257 `.conf` files from 24 public repositories (measured on the JVM, 2026-12-26) it
@@ -63,7 +64,7 @@ with the formatter version and a minimal example.
 | command line | `hocon-fmt [--check] [--separator =|:] <file>...`: run from a checkout with `sbt "cliJVM/run <args>"` at v0.1.0; native binaries, `pipx` and `npx` packages follow in wave 2 |
 | pre-commit | hooks `hocon-fmt` and `hocon-fmt-check` from this repository, running the native binary. The hooks ship in wave 2: they pin PyPI and npm versions published only then |
 | sbt | `addSbtPlugin("eu.ww86" % "sbt-hocon-fmt" % "0.1.0")`, then `hoconFormat` / `hoconFormatCheck`; the sbt 2 flavour (`_sbt2_3`, same coordinates) is built and tested, published after the first release |
-| Gradle | `id("eu.ww86.hocon-fmt")`, then `hoconFormat` / `hoconFormatCheck` (part of `check`) |
+| Gradle | `id("eu.ww86.hocon-fmt")`, then `hoconFormat` / `hoconFormatCheck` (part of `check`); published after the first release |
 | Maven | `hocon-fmt-maven-plugin`, goals `format` / `check` (bound to `verify`) |
 | Mill | second wave: tested on Mill 1.1.4 and 1.1.10 through an isolated Java API loader. `eu.ww86::mill-hocon-fmt`, trait `HoconFormatterModule`, then `__.hoconFormat` / `__.hoconFormatCheck` |
 

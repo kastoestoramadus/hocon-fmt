@@ -1,7 +1,7 @@
 # hocon-fmt 0.1.0
 
 The first release: a formatter for HOCON that keeps what it cannot format, on the JVM. It runs
-from sbt, Gradle or Maven, from the command line, or from a library, and every channel makes the
+from sbt or Maven, from the command line, or from a library, and every channel makes the
 same decision about a file.
 
 ## What is in it
@@ -9,7 +9,6 @@ same decision about a file.
 | artifact | for | how |
 |---|---|---|
 | `eu.ww86:sbt-hocon-fmt` | sbt builds | `addSbtPlugin("eu.ww86" % "sbt-hocon-fmt" % "0.1.0")` |
-| `eu.ww86.hocon-fmt` (Gradle Plugin Portal) | Gradle builds | `plugins { id("eu.ww86.hocon-fmt") version "0.1.0" }`; `hoconFormat` rewrites, `hoconFormatCheck` fails on an unformatted file and runs as part of `check` |
 | `eu.ww86:hocon-fmt-maven-plugin` | Maven builds | the `<plugin>` with groupId `eu.ww86` and version `0.1.0`; `mvn hocon-fmt:format` rewrites, `check` binds to `verify` |
 | `eu.ww86:hocon-fmt-cli_3` | the command line on the JVM | `cs launch eu.ww86:hocon-fmt-cli_3:0.1.0 -- --check <paths>`; `--stdin`, exit codes; Java 17 or newer |
 | `eu.ww86:hocon-fmt-core_3` | Scala 3 libraries | `Verdict.of(bytes)`: a pure decision, no effects, no file access |
@@ -90,7 +89,8 @@ resolving only from a private repository, `hoconFormatCheck` failed naming the f
 
 ## Not in this release
 
-The sbt 2 flavour of the plugin (built and tested, published after this release); the Mill plugin
+The Gradle plugin (built and tested; it follows at this same version once the Plugin Portal has
+accepted it); the sbt 2 flavour of the plugin (built and tested, published after this release); the Mill plugin
 (wave 2: tested on Mill 1.1.4 and 1.1.10, excluded from the first publish selection); the Scala.js
 and Scala Native artifacts of the core and its adapters and the zio adapter (wave 2); the native
 binaries, the PyPI wheels and the npm package (wave 2). The pre-commit hooks are not a published

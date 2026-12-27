@@ -8,6 +8,8 @@ object UseIt {
   // The hooks pin PyPI and npm versions wave 1 does not publish; the same sentence heads the
   // pre-commit section of docs/usage.md.
   val wave2Note = "The hooks ship in wave 2: they pin PyPI and npm versions published only then."
+  // The same sentence heads the Gradle section of docs/usage.md.
+  val gradleNote = "The Gradle plugin is not on the Plugin Portal yet: it follows v0.1.0 at the same version."
   // Keep the publication status consistent with the Mill section of docs/usage.md.
   val millNote =
     "Second-wave plugin: tested on Mill 1.1.4 and 1.1.10; excluded from the first publish selection."
@@ -65,6 +67,7 @@ object UseIt {
               div(
                 pre(code(UseItExamples.commands.getOrElse(id, ""))),
                 if (id == "pre-commit") p(wave2Note) else emptyNode,
+                if (id == "gradle") p(gradleNote) else emptyNode,
                 if (id == "mill") p(millNote) else emptyNode,
                 if (id == "native" || id == "npm") p(laterNote) else emptyNode,
                 p(UseItExamples.actions.getOrElse(id, Nil).map(command => code(command + " "))),
@@ -83,7 +86,7 @@ object UseIt {
       },
       p(
         cls := "muted",
-        "v0.1.0 publishes the JVM core and the sbt 1.x, Gradle and Maven plugins. Native binaries, npm, PyPI (pre-commit hooks), Mill and sbt 2 follow later; until their artifacts are published, run from a checkout."
+        "v0.1.0 publishes the JVM core and the sbt 1.x and Maven plugins. Gradle, native binaries, npm, PyPI (pre-commit hooks), Mill and sbt 2 follow later; until their artifacts are published, run from a checkout."
       ),
       h3("Configure"),
       p(

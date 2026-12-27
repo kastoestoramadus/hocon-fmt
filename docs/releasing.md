@@ -1,7 +1,8 @@
 # Releasing
 
-The owner's 2026-10-13 decision is that **v0.1.0 covers the JVM core and the sbt 1.x, Gradle
-and Maven plugins**. Native binaries, npm, PyPI, Mill and sbt 2 plugins follow later. Channels
+The owner's 2026-12-27 decision is that **v0.1.0 covers the JVM core and the sbt 1.x and Maven
+plugins**. The Gradle plugin follows at the same version; native binaries, npm, PyPI, Mill and
+sbt 2 plugins follow later. Channels
 share one core and version; they do not all ship in the first release.
 
 v0.1.0 ships with the current refusal list: files the formatter cannot prove safe are refused.
@@ -12,16 +13,17 @@ writes or breaks a file. The dated JVM measurement and corpus caveat are in
 The owner chooses **what is published** (Q26, 2026-10-14), replacing decision 61's
 wave-based warn-and-skip policy. A selected target with missing credentials or prerequisites
 fails the shared preflight before the first upload. An unselected target is skipped and needs
-no credentials. Nothing has been released yet; real signing and registry uploads remain untested.
+no credentials. Nothing has been released yet. The dry run of 2026-12-27 built and signed `core` and the sbt,
+Maven and Gradle plugins with the real key; registry uploads remain untested.
 
-`workflow_dispatch` offers a boolean for each target below. `core`, `sbt-plugin`, `maven-plugin`
-and `gradle-plugin` default to true; the others default to false. `dry_run` defaults to true:
+`workflow_dispatch` offers a boolean for each target below. `core`, `sbt-plugin` and
+`maven-plugin` default to true; the others default to false. `dry_run` defaults to true:
 build and sign the selected channels, upload nothing. A branch dispatch never uploads, even
 with `dry_run=false`; an upload requires a version tag on main's history.
 
 Tag pushes have no dispatch inputs. They read the repository variable `RELEASE_TARGETS`
 (Settings → Secrets and variables → Actions → Variables), a comma-separated list of target names.
-An unset or empty variable selects `core,sbt-plugin,maven-plugin,gradle-plugin`. Whitespace
+An unset or empty variable selects `core,sbt-plugin,maven-plugin`. Whitespace
 around names is trimmed and duplicates are removed in the order below. Unknown names, empty
 list entries, and a dispatch with every target unchecked fail before checkout, approval or upload.
 Tag pushes are real uploads, so verify this variable before pushing a tag.
@@ -73,7 +75,7 @@ portion: four JVM projects for `core`, `sbtPlugin` for `sbt-plugin`, or both. Th
 | `sbt-hocon-fmt` | 1 (sbt 1.x); sbt 2 later | sbt | Maven Central | `addSbtPlugin` |
 | `hocon-fmt-maven-plugin` | 1 | `maven-plugin/` | Maven Central | `<plugin>` |
 | `mill-hocon-fmt_mill1_3` | 2 | `mill-plugin/` | Maven Central | `//| mvnDeps` |
-| `eu.ww86.hocon-fmt` | 1 | `gradle-plugin/` | Gradle Plugin Portal | `plugins { id(...) }` |
+| `eu.ww86.hocon-fmt` | after 1, same version | `gradle-plugin/` | Gradle Plugin Portal | `plugins { id(...) }` |
 | native binaries, `hocon-fmt.js` | 2 | `Release` workflow | GitHub release | a download; the playground |
 | wheels carrying the native binary | 2 | `Release` workflow | PyPI | the pre-commit hooks, `pipx install` |
 | npm package carrying the Node build | 2 | `Release` workflow | npm | the `-node` pre-commit hooks, `npx` |
@@ -121,6 +123,10 @@ the first version. Selecting Mill fails preflight until its Scala version catche
 
 ### Gradle Plugin Portal
 
+The plugin joins v0.1.0 after the tag: once the steps below are done and the core is on Central,
+dispatch the workflow on `v0.1.0` with `gradle-plugin` checked, `core`, `sbt-plugin` and
+`maven-plugin` unchecked (they are on by default) and `dry_run=false`.
+
 1. Create a [Plugin Portal account](https://plugins.gradle.org) linked to the owner's GitHub
    account. Keep the plugin id `eu.ww86.hocon-fmt` and group `eu.ww86`: for this domain namespace,
    the Portal requires proof of ownership of `ww86.eu` using a DNS TXT record. Follow the record
@@ -130,7 +136,7 @@ the first version. Selecting Mill fails preflight until its Scala version catche
 2. Generate a Portal API key and secret in the account profile and add the GitHub Actions
    secrets `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`, preferably in the `release`
    environment. These are the environment variable names supported by Gradle's publishing plugin.
-3. Run the workflow's default dry run with the existing signing secrets before tagging. Portal
+3. Run a dry run with `gradle-plugin` checked and the existing signing secrets. Portal
    credentials are optional for that run; a real run selecting `gradle-plugin` requires both
    credentials in the shared preflight. The dry run builds and signs the implementation JAR,
    sources, javadocs and POM, Gradle metadata and plugin marker POM into private Maven Local, without contacting the Portal.
@@ -267,7 +273,7 @@ pre-commit.ci.
 At a JVM-only tag the hooks do not install: their pins name PyPI and npm versions the selection never
 publishes, so the install of the hook environment fails — pip with `No matching distribution
 found for hocon-fmt==<version>`, npm with a 404 — and the repository is left untouched. v0.1.0
-users format through the JVM CLI and the sbt 1.x, Gradle and Maven plugins; the hooks are worth
+users format through the JVM CLI and the sbt 1.x and Maven plugins; the hooks are worth
 announcing only once both pinned registry packages are published.
 
 The wheels cover Linux x86_64 and aarch64 with glibc 2.34 or newer and macOS on Apple silicon.
@@ -308,15 +314,14 @@ Three scratch consumer builds resolved from it alone, with no Maven Local or Ivy
   formatting, a missing path exits 2 with `cannot read <path>: no such file`. Resolving it without
   `hocon-fmt-cats_3` fails, which is why the adapter is in the set.
 
-Still to verify, and only with the real secrets: `signRelease` (it reaches `gpg` and fails without
-`PGP_PASSPHRASE`; the `central` job is where it runs) and `sonaUpload`. The current workflow also signs Maven and Gradle in wave 1; those signing paths and registry
-uploads still need the real-secret trial. Mill remains deferred. The user-facing text of the release is
+Signing ran with the real key on 2026-12-27, in the `central` job: sbt, Maven and Gradle. Still to
+verify, and only with the real secrets: the uploads. Mill remains deferred. The user-facing text of the release is
 [plans/release-notes-0.1.0.md](plans/release-notes-0.1.0.md).
 
 ## Trying a release
 
 The native and npm commands below are for later releases. For v0.1.0, try the JVM artifacts
-as in the earlier dry run and the sbt 1.x, Gradle and Maven plugins as below.
+as in the earlier dry run and the sbt 1.x and Maven plugins as below.
 
 ```bash
 pipx run hocon-fmt --check application.conf          # the wheel, native
@@ -327,7 +332,7 @@ Try the ZIO usage example from [usage](usage.md) on the JVM and Native, and the 
 Scala.js, with the released adapter version and no local repository configured. Check a refused
 file stays untouched and a streamed check still reports a later readable file.
 
-Try the sbt 1.x, Gradle and Maven plugins as [usage](usage.md) shows them for v0.1.0; try
-Mill once its plugin ships. Use the released version in a project that
+Try the sbt 1.x and Maven plugins as [usage](usage.md) shows them for v0.1.0; try Gradle and
+Mill once their plugins ship. Use the released version in a project that
 has no local repositories configured: `mavenLocal()`, `~/.m2` and `~/.ivy2/local` would hide a
 missing publication.

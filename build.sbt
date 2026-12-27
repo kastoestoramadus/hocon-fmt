@@ -17,6 +17,8 @@ val munitScalaCheck = "1.2.0"
 
 ThisBuild / scalaVersion := scala3
 ThisBuild / version      := "0.1.0"
+// Before 1.0 a minor version may break binary compatibility; a patch may not.
+ThisBuild / versionScheme := Some("early-semver")
 // The compiler enforces what review would otherwise have to catch: a match that misses a case (a
 // new Refusal reaching code that does not handle it), a value computed and dropped, == between
 // types that can never be equal, a null from a Java API used as a value, an object read before it

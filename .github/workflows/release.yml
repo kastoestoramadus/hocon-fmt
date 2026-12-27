@@ -25,7 +25,7 @@ on:
       gradle-plugin:
         description: Publish gradle-plugin
         type: boolean
-        default: true
+        default: false
       mill-plugin:
         description: Publish mill-plugin
         type: boolean
@@ -77,7 +77,7 @@ jobs:
               if [ "${!input}" = true ]; then raw="${raw:+$raw,}$target"; fi
             done
           else
-            raw="${RELEASE_TARGETS:-core,sbt-plugin,maven-plugin,gradle-plugin}"
+            raw="${RELEASE_TARGETS:-core,sbt-plugin,maven-plugin}"
           fi
           if [ -z "$raw" ]; then
             echo "::error::Select at least one release target."

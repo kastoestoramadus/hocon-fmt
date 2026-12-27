@@ -496,6 +496,9 @@ task"). The form that loads is
 
 ## Gradle
 
+The Gradle plugin is not on the Plugin Portal yet: it follows v0.1.0 at the same version.
+Until then, publish it from a checkout as the [README](../README.md#try-it-from-a-checkout) shows.
+
 ```kotlin
 plugins {
     id("eu.ww86.hocon-fmt") version "0.1.0"
