@@ -413,31 +413,42 @@ object CmdApi extends IOApp {
         // all below: it is the run's own error, in words to act on rather than an exception's.
         case Left(e) =>
           Outcome(Result.Unreadable(ReadFailure.message(e)), path, Nil, failOnDuplicates = false).pure[IO]
-        case Right((inspection, content)) =>
-          def outcome(result: Result) =
-            Outcome(
-              result,
-              path,
-              inspection.findings,
-              options.failOnDuplicates,
-              inspection.reportFailure,
-              options.failOnRefusal
-            )
-          inspection.verdict match {
-            case Verdict.AlreadyFormatted           => outcome(Result.AlreadyFormatted).pure[IO]
-            case Verdict.Refused(refusal)           => outcome(Result.Unformattable(refusal)).pure[IO]
-            case Verdict.NeedsFormatting(formatted) =>
-              if (checkOnly) outcome(Result.NeedsFormatting(formatted)).pure[IO]
-              else
-                // The read's bytes travel to the write, which re-checks them at the target: a
-                // file changed — or a path swapped onto another target — since the verdict is
-                // refused here rather than overwritten with stale text (probe 480, BUG-2).
-                formatter
-                  .write(file, formatted, content)
-                  .as(outcome(Result.Rewritten))
-                  .handleError(e => outcome(Result.Unwritable(ReadFailure.message(e))))
-          }
+        case Right((inspection, content)) => act(file, path, checkOnly, options, inspection, content)
       }
+
+  /** What one read's inspection leads to: the reported outcome, and the write when one is due. */
+  private[hoconfmt] def act(
+      file: Path,
+      path: String,
+      checkOnly: Boolean,
+      options: FormatOptions,
+      inspection: Inspection,
+      content: Array[Byte]
+  ): IO[Outcome] = {
+    def outcome(result: Result) =
+      Outcome(
+        result,
+        path,
+        inspection.findings,
+        options.failOnDuplicates,
+        inspection.reportFailure,
+        options.failOnRefusal
+      )
+    inspection.verdict match {
+      case Verdict.AlreadyFormatted           => outcome(Result.AlreadyFormatted).pure[IO]
+      case Verdict.Refused(refusal)           => outcome(Result.Unformattable(refusal)).pure[IO]
+      case Verdict.NeedsFormatting(formatted) =>
+        if (checkOnly) outcome(Result.NeedsFormatting(formatted)).pure[IO]
+        else
+          // The read's bytes travel to the write, which re-checks them at the target: a
+          // file changed — or a path swapped onto another target — since the verdict is
+          // refused here rather than overwritten with stale text (probe 480, BUG-2).
+          formatter
+            .write(file, formatted, content)
+            .as(outcome(Result.Rewritten))
+            .handleError(e => outcome(Result.Unwritable(ReadFailure.message(e))))
+    }
+  }
 
   private def render(outcome: Outcome): String = {
     val result = outcome.result match {
