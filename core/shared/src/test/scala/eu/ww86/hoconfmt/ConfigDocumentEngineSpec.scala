@@ -33,6 +33,11 @@ class ConfigDocumentEngineSpec extends munit.FunSuite with ConfigDocumentEngineS
     )
   }
 
+  test("the spacing inside an include statement is kept") {
+    val text = "include   \"a.conf\"\ninclude\tfile( \"b.conf\" )\n"
+    assertFormats(text, text)
+  }
+
   test("a url include is kept verbatim and never fetched") {
     assertFormats(
       "include url(\"http://127.0.0.1:9/none.conf\")\nb = 1\n",

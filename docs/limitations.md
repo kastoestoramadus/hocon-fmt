@@ -259,8 +259,8 @@ value can still matter, and it reads one text at a time.
 
 ## Intentional normalisations
 
-The engine changes layout, not the text of a key, value, string or comment; spaces before the closing
-brace of a substitution are dropped (`${x }` becomes `${x}`) and runs of spaces in an include collapse.
+The engine changes layout, not the text of a key, value, string, comment or include; spaces before the
+closing brace of a substitution are dropped (`${x }` becomes `${x}`).
 Pinned in `ConfigDocumentEngineSpec` and `HoconSpecCoverageSpec`:
 
 - `:` becomes `=` — the default separator, and `:` on request (`--separator :`, or a
@@ -269,7 +269,8 @@ Pinned in `ConfigDocumentEngineSpec` and `HoconSpecCoverageSpec`:
   unless a comment, an include or `+=` stands inside (`--no-simplify-nested-objects` keeps them)
 - several blank lines become one; those at the start of the file or next to a brace are dropped
 - commas at the end of a line are dropped; a value on the line after its separator is joined to it
-- trailing whitespace goes, and a file that holds anything ends with one newline
+- trailing whitespace goes, and a file that holds more than white space ends with one
+  newline; one that does not becomes empty
 - line endings become `\n`, except after a comment (see above) and inside triple-quoted strings
 - a UTF-8 byte-order mark is dropped
 
@@ -327,10 +328,10 @@ keeps them in the analysis workspace outside it (`work/codex-jobs/i5/report.md`,
 
 ## Speed
 
-The pinned sconfig 2.0.0 dropped the exception-based loop control of 1.12.4, which cost about
-2.3 us per `break` on Scala Native. Native `format` takes about 1 ms for a typical file (1.12.4:
-3.6 ms) and 0.3-0.4 s for a generated 330 KB file (1.12.4: 2.0 s; the JVM takes 0.1 s). Its
-renderer is still the slow part on Scala.js. Current numbers: `scripts/bench.py report`.
+sconfig 2.0.0 dropped the exception-based loop control of 1.12.4, which cost about
+2.3 us per `break` on Scala Native. With 2.0.0, Native `format` took about 1 ms for a typical file (1.12.4:
+3.6 ms) and 0.3-0.4 s for a generated 330 KB file (1.12.4: 2.0 s; the JVM took 0.1 s), and
+the renderer was the slow part on Scala.js. Current numbers: `scripts/bench.py report`.
 
 ## What depending on sconfig means for your files
 

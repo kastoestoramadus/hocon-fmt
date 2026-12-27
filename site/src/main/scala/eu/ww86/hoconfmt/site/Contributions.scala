@@ -40,7 +40,7 @@ object Contributions {
       PrState.Open,
       "Fields defined on the same line tied and came out in no defined order under `keepOriginOrder`; " +
         "they keep their parse order now, which is what lets an include and the fields sharing its " +
-        "line keep their places. The playground above runs on a build that carries it."
+        "line keep their places."
     ),
     Contribution(
       Sconfig,
