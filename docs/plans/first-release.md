@@ -4,17 +4,18 @@ Written 2026-10-09 from `main` at `b4a441f`. Nothing is published yet. The runbo
 one-time account setup are in [releasing](../releasing.md); this file only says what stands between
 `main` and a tag, in the order to do it. Tick a box in the pull request that closes it.
 
-## Release scope (owner decision, 2026-10-13)
+## Release scope (owner decisions, 2026-10-13 and 2026-12-27)
 
-The first release, v0.1.0, is the JVM core and the sbt 1.x, Gradle and Maven plugins. Native
-binaries, npm, PyPI, Mill and sbt 2 plugins follow later. The current refusal list ships as it
+The first release, v0.1.0, is the JVM core and the sbt 1.x and Maven plugins. The Gradle plugin,
+in the scope until 2026-12-27, follows at the same version, so its Portal account does not hold
+the release. Native binaries, npm, PyPI, Mill and sbt 2 plugins follow later. The current refusal list ships as it
 is: files the formatter cannot prove safe are refused, without writing or breaking a file.
 The list has not been reviewed by hand yet; the second release tightens it. The dated JVM
 measurement and corpus caveat are in [limitations](../limitations.md#refusals-in-v010).
 
 The workflow no longer implements the earlier split below: since #129 (2026-10-14) it offers the
 selective targets [releasing](../releasing.md) describes — a checkbox per target and
-`RELEASE_TARGETS` on tags, with `core`, `sbt-plugin`, `maven-plugin` and `gradle-plugin` selected
+`RELEASE_TARGETS` on tags, with `core`, `sbt-plugin` and `maven-plugin` selected
 by default, and the Maven and Gradle uploads wired in. What is still missing is the PyPI
 publisher job and the npm trusted-publisher job. The superseded plan below is kept only as the
 record of that decision.
@@ -51,9 +52,9 @@ jobs. The hooks pin PyPI and npm versions, so they must not be advertised before
    `./gradlew publishPlugins` in the workflow behind the `gradle-plugin` checkbox). Missing:
    `pypa/gh-action-pypi-publish` with `environment: pypi` and `id-token: write`; an npm
    trusted-publisher job (npm >= 11.5.1) — the npm job packs the tarball but does not publish.
-2. **The Central job is unverified** (#28, #29, #31): signing, `sonaUpload`, the Maven `release`
-   profile and Mill's `publishAll` have never run with the real secrets. The dry run in
-   `docs/releasing.md` step 2 is the test; it needs a manual `workflow_dispatch` on `main`.
+2. **The Central uploads are unverified** (#28, #29, #31): `sonaUpload` and the Maven `deploy` have
+   never run with the real secrets. Building and signing have, in the dry run of 2026-12-27 on
+   `main` (Actions run 52080640084).
 3. **Version in six places** (`build.sbt`, `java-api/build.gradle.kts`, `gradle-plugin/build.gradle.kts`,
    `maven-plugin/pom.xml`, `mill-plugin/build.mill`, and the `additional_dependencies` of all four
    hooks in `.pre-commit-hooks.yaml`); `scripts/check-release-version.sh` guards the tag and

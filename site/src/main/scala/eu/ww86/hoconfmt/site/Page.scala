@@ -19,7 +19,7 @@ object Page {
         ul(
           cls := "tldr",
           li("A file it cannot format is refused, never corrupted: it is left byte for byte as it was."),
-          li("The first release covers the JVM core and sbt 1.x, Gradle and Maven plugins."),
+          li("The first release covers the JVM core and the sbt 1.x and Maven plugins."),
           li(a(href := "#playground", "Try it below"), ": the playground runs in your browser.")
         ),
         pre(
@@ -45,7 +45,7 @@ object Page {
       cls    := "release-scope",
       h2("What v0.1.0 covers"),
       p(
-        "The first release is the JVM core and the sbt 1.x, Gradle and Maven plugins. ",
+        "The first release is the JVM core and the sbt 1.x and Maven plugins. The Gradle plugin follows at the same version. ",
         "Native binaries, npm, PyPI, Mill and sbt 2 plugins follow later."
       )
     )
