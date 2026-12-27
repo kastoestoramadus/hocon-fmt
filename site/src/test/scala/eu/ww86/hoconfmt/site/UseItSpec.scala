@@ -107,6 +107,16 @@ class UseItSpec extends munit.FunSuite {
     assertEquals(UseIt.fromHash(""), "sbt")
   }
 
+  test("the Gradle tab says the plugin follows the first release, in the docs' words") {
+    val container = installed("#use-it-gradle")
+    val root      = render(container.asInstanceOf[dom.Element], UseIt())
+    val note      = "The Gradle plugin is not on the Plugin Portal yet: it follows v0.1.0 at the same version."
+    assert(container.textContent.asInstanceOf[String].contains(note))
+    val usage = js.Dynamic.global.require("fs").readFileSync("docs/usage.md", "utf8").asInstanceOf[String]
+    assert(usage.contains(note))
+    val _ = root.unmount()
+  }
+
   test("the pre-commit tab carries the wave-2 note, in the docs' words") {
     val container = installed("#use-it-pre-commit")
     val root      = render(container.asInstanceOf[dom.Element], UseIt())

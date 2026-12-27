@@ -752,7 +752,7 @@ class ReleaseWorkflowTest(unittest.TestCase):
 
     targets = ('core', 'sbt-plugin', 'maven-plugin', 'gradle-plugin',
                'mill-plugin', 'native', 'npm', 'pypi')
-    default_targets = 'core,sbt-plugin,maven-plugin,gradle-plugin'
+    default_targets = 'core,sbt-plugin,maven-plugin'
     credentials = ('SONATYPE_USERNAME', 'SONATYPE_PASSWORD', 'PGP_SECRET',
                    'PGP_PASSPHRASE', 'GRADLE_PUBLISH_KEY', 'GRADLE_PUBLISH_SECRET', 'GH_TOKEN')
 
