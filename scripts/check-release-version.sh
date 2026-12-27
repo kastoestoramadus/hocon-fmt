@@ -5,7 +5,7 @@
 set -euo pipefail
 
 version="$1"
-targets="${RELEASE_TARGETS:-core,sbt-plugin,maven-plugin,gradle-plugin}"
+targets="${RELEASE_TARGETS:-core,sbt-plugin,maven-plugin}"
 re="${version//./\\.}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 status=0

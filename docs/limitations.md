@@ -22,7 +22,7 @@ normalize those spellings or reject a value the document parser can preserve (fo
 ## Refusals in v0.1.0
 
 The first release is the JVM core and the sbt 1.x and Maven plugins. The Gradle plugin follows at
-the same version; Native binaries, npm, PyPI, Mill and sbt 2 plugins follow later. The formatter
+the same version; native binaries, npm, PyPI, Mill and sbt 2 plugins follow later. The formatter
 refuses a file it cannot parse or cannot prove safe. Refusal never writes or breaks a file.
 
 Measured on the JVM on 2026-12-26 with sconfig 2.2.0, on the 1,257 `.conf` files of 24 public

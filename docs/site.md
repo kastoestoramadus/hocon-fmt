@@ -51,7 +51,7 @@ already works and how to use it first; the work behind it last, and collapsed.
    local values, with includes unloaded and environment variables unset. Resolution
    errors are shown in the output pane; refused inputs stay untouched in both tabs.
 3. **What v0.1.0 covers**: the JVM core and the sbt 1.x and Maven plugins. The Gradle
-   plugin follows at the same version; Native binaries, npm, PyPI, Mill and sbt 2 plugins later.
+   plugin follows at the same version; native binaries, npm, PyPI, Mill and sbt 2 plugins later.
 4. **Use it**: install and one usage line per channel that exists today — command line (native
    binary from the Python wheel, npm package, JVM build), pre-commit hooks, sbt, Gradle, Maven
    and Mill plugins, and the Java API — each with a snippet copied from

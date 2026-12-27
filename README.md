@@ -2,7 +2,7 @@
 
 A formatter for [HOCON](https://github.com/lightbend/config/blob/main/HOCON.md) configuration
 files: plugins for sbt, Gradle and Maven and a command line tool, all running one Scala 3 core.
-The Gradle plugin joins the first release shortly after it, at the same version. Native binaries, npm and PyPI packages, pre-commit hooks and a Mill plugin follow later; the sbt
+The Gradle plugin follows the first release at the same version. Native binaries, npm and PyPI packages, pre-commit hooks and a Mill plugin follow later; the sbt
 plugin is built and tested for sbt 2 as well, and that flavour is published after the first release.
 
 ```

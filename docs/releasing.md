@@ -1,7 +1,7 @@
 # Releasing
 
 The owner's 2026-12-27 decision is that **v0.1.0 covers the JVM core and the sbt 1.x and Maven
-plugins**. The Gradle plugin follows at the same version; Native binaries, npm, PyPI, Mill and
+plugins**. The Gradle plugin follows at the same version; native binaries, npm, PyPI, Mill and
 sbt 2 plugins follow later. Channels
 share one core and version; they do not all ship in the first release.
 
@@ -124,7 +124,8 @@ the first version. Selecting Mill fails preflight until its Scala version catche
 ### Gradle Plugin Portal
 
 The plugin joins v0.1.0 after the tag: once the steps below are done and the core is on Central,
-dispatch the workflow on `v0.1.0` with only `gradle-plugin` checked and `dry_run=false`.
+dispatch the workflow on `v0.1.0` with `gradle-plugin` checked, `core`, `sbt-plugin` and
+`maven-plugin` unchecked (they are on by default) and `dry_run=false`.
 
 1. Create a [Plugin Portal account](https://plugins.gradle.org) linked to the owner's GitHub
    account. Keep the plugin id `eu.ww86.hocon-fmt` and group `eu.ww86`: for this domain namespace,
@@ -135,7 +136,7 @@ dispatch the workflow on `v0.1.0` with only `gradle-plugin` checked and `dry_run
 2. Generate a Portal API key and secret in the account profile and add the GitHub Actions
    secrets `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`, preferably in the `release`
    environment. These are the environment variable names supported by Gradle's publishing plugin.
-3. Run the workflow's default dry run with the existing signing secrets before tagging. Portal
+3. Run a dry run with `gradle-plugin` checked and the existing signing secrets. Portal
    credentials are optional for that run; a real run selecting `gradle-plugin` requires both
    credentials in the shared preflight. The dry run builds and signs the implementation JAR,
    sources, javadocs and POM, Gradle metadata and plugin marker POM into private Maven Local, without contacting the Portal.
