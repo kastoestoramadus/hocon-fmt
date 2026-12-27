@@ -161,9 +161,9 @@ object HoconFormatter {
     } yield Pass(tweak(rendered), statements)
   }
 
-  // The engine normalises the spacing an include statement was written with, and nothing else
-  // about one; the survival checks compare statements with runs of whitespace collapsed. The
-  // pattern runs on RE2 and ES2015: no lookaround, no backreferences.
+  // The engine keeps an include statement as it was written. The survival checks still compare
+  // statements with runs of whitespace collapsed, since spacing is layout. The pattern runs on
+  // RE2 and ES2015: no lookaround, no backreferences.
   private val collapsedWhitespace = """\s+""".r
 
   private def collapsed(text: String): String = collapsedWhitespace.replaceAllIn(text, " ").trim

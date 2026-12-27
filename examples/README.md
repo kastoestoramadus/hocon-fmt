@@ -20,8 +20,7 @@ Its `source` pins the URL, commit SHA and Apache-2.0 licence; see [NOTICE](../NO
 and [the licence](licences/Apache-2.0.txt). Both the original input and its formatted
 site derivative remain attributed. All five previous buttons survive in `catalogue/`
 as `messy`, `includes`, `comments`, `not-hocon` and `sconfig-defect`, and all five
-also appear after the six stories. Upstream gaps carry linked `upstream` notes;
-the page distinguishes the published core’s refusal from its fork’s result.
+also appear after the six stories. Upstream gaps carry linked `upstream` notes.
 
 Successful small fixtures are grouped by subject: `comments` retains the original
 slash-comment and triple-quoted-string inputs; `messy` retains the optional substitution
@@ -31,4 +30,4 @@ keep their `playground-order` values.
 
 The catalogue also adapts owner-authored sconfig tests: `commented-nested-paths`
 shows why comments keep nested object boundaries; `detached-array-comment` and
-`unresolved-merge-in-array` pin separate refusals and the page fork's exact output.
+`unresolved-merge-in-array` each pin one more shape.
