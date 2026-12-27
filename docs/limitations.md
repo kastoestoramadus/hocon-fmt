@@ -304,6 +304,11 @@ include that reaches one of these is reported and left alone.
   window matters to you, open an issue: we would gladly hear of a better solution.
   [Usage](usage.md) has the full write contract.
 
+- **An edit saved in the very moment the file is replaced is lost.** The file is read again just
+  before the write, and one that changed since the first read is left alone and reported. Between
+  that check and the rename there is still an instant that no file API closes: do not save a file
+  while a run formats it.
+
 ## Sequential file examination on Scala Native
 
 The Native CLI examines its selected files one at a time, in the order they were given; the JVM
