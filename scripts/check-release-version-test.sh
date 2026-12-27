@@ -57,13 +57,13 @@ fresh "$good"; write_tree
 expect_run 'default targets passes when all six places agree' 0 '-' \
   "$tree/scripts/check-release-version.sh" "$good"
 
-fresh "$good"; mill_v=$stale hooks_v=$stale; write_tree
+fresh "$good"; gradle_v=$stale mill_v=$stale hooks_v=$stale; write_tree
 expect_run 'default targets tolerates stale unselected places' 0 '-' \
   "$tree/scripts/check-release-version.sh" "$good"
 
 fresh "$good"; gradle_v=$stale; write_tree
-expect_run 'default targets fails on a Gradle plugin mismatch' 1 '^gradle-plugin/build\.gradle\.kts:' \
-  "$tree/scripts/check-release-version.sh" "$good"
+expect_run 'a selected Gradle plugin version is checked' 1 '^gradle-plugin/build\.gradle\.kts:' \
+  env RELEASE_TARGETS=gradle-plugin "$tree/scripts/check-release-version.sh" "$good"
 
 fresh "$good"; maven_v=$stale; write_tree
 expect_run 'default targets fails on a Maven plugin mismatch' 1 '^maven-plugin/pom\.xml:' \
