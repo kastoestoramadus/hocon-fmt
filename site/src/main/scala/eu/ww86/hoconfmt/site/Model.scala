@@ -57,21 +57,6 @@ final case class Contribution(
     note: String
 )
 
-/** A defect the formatter refuses, tied to the pull requests that aim to fix it upstream. */
-final case class DefectRow(
-    defect: String,
-    refusal: RefusalKind,
-    fixes: List[PrLink],
-    whenNoFix: String
-)
-
-object DefectRow {
-  val noFixYet = "no pull request yet"
-}
-
-/** A reference from a defect row into the snapshot, resolved for display and state. */
-final case class PrLink(library: Library, number: Int)
-
 /** The formatter's own repository: the page's one home on GitHub. */
 object Repo {
   val url                         = "https://github.com/kastoestoramadus/hocon-fmt"

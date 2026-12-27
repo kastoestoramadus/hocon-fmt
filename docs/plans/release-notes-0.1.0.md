@@ -26,18 +26,17 @@ the directory holding `.git`, can set `separator`, `double-indent`, `simplify-ne
 `fail-on-duplicates` and `fail-on-refusal`; a flag on the command line beats the file, and an
 unknown key is an error, never ignored.
 
-Some normalisations are the design, not a bug: `//` becomes `#`, a `:` separator becomes `=`
-unless asked otherwise, number literals are canonicalised, a byte-order mark is dropped, and a
-trailing comment moves to its own line. The output means what the input meant; it does not spell
-it the same way.
+Only the layout changes: separators, indentation, blank lines, commas at the end of a line. Comments,
+values, numbers and strings keep their spelling, and duplicate definitions
+stay where they are.
 
 ## Refusing rather than corrupting
 
 A file the formatter will not format is **refused**: reported with the reason, left byte for byte
 untouched, and it does not fail the run by default (see fail-on-refusal). A `.conf` file that is not
 HOCON at all, a file that is
-not UTF-8, a `.json` file, a file whose formatting would lose a comment or an include, and the
-sconfig defects listed in [limitations](../limitations.md) all end that way. The name is the one
+not UTF-8, a `.json` file, and a file whose output would not parse again or would lose a comment or
+an include all end that way. The name is the one
 the file is known by: a symlink is followed first, so a `.json` alias of a `.conf` target is
 formatted, and a `.conf` alias of a `.json` target is refused — tell us if you need a link's own
 name to decide instead. A file that cannot be *read or written* is a different thing:
@@ -51,23 +50,11 @@ a value, never a write, and never a failed build unless a fail-on policy asks fo
 
 ## Known limits, in full in [limitations](../limitations.md)
 
-- **A comment above a blank line is refused**, so most real files are: 20 of 23 `reference.conf`
-  files surveyed from Akka, Pekko, Play, Kamon, Gatling and ssl-config open with a licence banner
-  and a blank line, and the comment would be dropped. It is the limit most real files hit.
-- **A substitution sconfig cannot render is refused**: the `x = "default"` then `x = ${?ENV}`
-  idiom (357 of 1,650 real files surveyed), an object, array or string concatenation with a
-  substitution (`child = ${base} { b = 2 }`), a substitution that refers to itself, and `+=` after
-  the key is defined. `${?ENV}` on the first definition of its key formats; only an override after
-  one is refused. An upstream fix for it has shipped (sconfig 2.1.0); the core still depends on
-  sconfig 2.0.0, so the refusal stands until the dependency is upgraded.
-- **Includes**: an include that shares a line with a field, or a key defined again after one, is
-  refused rather than moved across it.
-- **A root-level array, the `${MY_LIST[]}` suffix, and `a : include "x"` are refused** although the
-  specification allows them.
-- **A file with an include that spells `__INCLUDE_` is refused**, since that word writes the
-  placeholders the formatter stands for the includes with.
-- Blank lines are not kept, and duplicate definitions collapse to the later one, which the CLI and
-  the plugins report as a warning (failing the run only with `fail-on-duplicates`).
+- **What is refused in practice**: 67 of 1,257 `.conf` files from 24 public repositories (2026-12-26);
+  Lightbend's parser rejects 65 of them too, and 2 are not UTF-8.
+- **CRLF files**: a line that ends in a comment keeps `\r\n` while the others get `\n`.
+- Several blank lines become one. A definition a later one replaces is reported as a warning (failing
+  the run only with `fail-on-duplicates`).
 - **Deep input is bounded before it is parsed**: input with more than 80 simultaneous opening
   `{` or `[` delimiters in code, a dotted key path over 120 segments, or total report work
   above 300,000 units is refused.

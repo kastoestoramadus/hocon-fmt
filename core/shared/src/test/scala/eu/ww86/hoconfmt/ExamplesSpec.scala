@@ -104,7 +104,7 @@ class ExamplesSpec extends munit.FunSuite {
     }
   }
 
-  ExampleData.all.filterNot(e => Variant.differs(e.id)).foreach { example =>
+  ExampleData.all.foreach { example =>
     example.options.foreach { option =>
       test(s"${example.id} ($option): ${example.now}") {
         val verdict = Verdict.of(example.input)
@@ -144,7 +144,7 @@ class ExamplesSpec extends munit.FunSuite {
         example.id -> bySimplify.toList.sortBy(!_._1).map((k, v) => s"simplify=$k: ${v.toList.sorted.mkString(",")}")
       )
     }
-    assertEquals(differing, Variant.refusedDifferently)
+    assertEquals(differing, Nil)
   }
 
   test("showcase follows directory order and excludes catalogue") {

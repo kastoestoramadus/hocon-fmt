@@ -59,8 +59,7 @@ jobs. The hooks pin PyPI and npm versions, so they must not be advertised before
    hooks in `.pre-commit-hooks.yaml`); `scripts/check-release-version.sh` guards the tag and
    covers `java-api/build.gradle.kts` with the others. The runbook in [releasing](../releasing.md)
    tells which files each selected target checks; unselected channel versions may trail.
-4. **Sconfig and refusals.** The current core uses published sconfig 2.0.0 (`build.sbt`);
-   the playground still uses the pinned fork. The owner's 2026-10-13 decision is to ship the
+4. **Sconfig and refusals.** Every module uses released sconfig 2.2.0 (`build.sbt`). The owner's 2026-10-13 decision is to ship the
    current refusal list in v0.1.0 and tighten it in the second release. Keep
    [limitations](../limitations.md#refusals-in-v010) explicit about that scope.
 5. **Release notes.** `gh release create --generate-notes` is the only text today. Write them from

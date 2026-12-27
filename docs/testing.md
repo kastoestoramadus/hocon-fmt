@@ -52,7 +52,7 @@ object inside an array loses its braces when it does not fit on one line, which 
 up after 859 documents. The comment multiset property reads both directions, and the case that
 made it necessary came from the corpus rather than the generator: sconfig renders the comment of
 an appended field twice, which eight corpus files would have been written with (see
-[limitations](limitations.md#sconfig-defects-the-formatter-refuses)).
+[limitations](limitations.md#what-the-output-checks-still-guard)).
 
 ## Benchmarks
 
@@ -81,9 +81,7 @@ Notes are shared with `git push origin refs/notes/benchmarks`, and survive rebas
   to ignore it. `sbt libraryDefects` runs it on all three platforms, since sconfig's Scala.js and
   Native builds have defects of their own.
 - **The page runs the published core** (`site` depends on `coreJS`, task 1174), so `site/test` is
-  the page's own suite and the core's shared suite is `core`'s. `KeepDetachedCommentsGuardSpec`
-  (JVM, `sbt libraryDefects`) is red until released sconfig has the comment option: the signal to
-  return to upstream.
+  the page's own suite and the core's shared suite is `core`'s.
 - **Ownership.** [Test ownership](test-ownership.md) classifies every suite — and the groups of the
   big ones — as ours, sconfig's or mixed, with the counts and the evidence; it lists the red ledger,
   the upstream candidates to port and every patch this repository carries for sconfig. A new case

@@ -1,7 +1,6 @@
 package eu.ww86.hoconfmt.site
 
-/** The shipped snapshot itself: completeness the refresh script can lean on, and defect rows
-  * that resolve to entries which really exist.
+/** The shipped snapshot itself: completeness the refresh script can lean on.
   */
 class ContributionsSpec extends munit.FunSuite {
 
@@ -27,8 +26,8 @@ class ContributionsSpec extends munit.FunSuite {
     }
   }
 
-  test("every note and every defect input splits into prose and code, never into a stray snippet") {
-    val written = Contributions.all.map(_.note) ++ DefectTable.rows.map(_.defect)
+  test("every note splits into prose and code, never into a stray snippet") {
+    val written = Contributions.all.map(_.note)
     written.foreach { text =>
       assertEquals(text.count(_ == '`') % 2, 0, s"[$text] has an unclosed backtick")
       Prose.parts(text).foreach {
@@ -38,20 +37,7 @@ class ContributionsSpec extends munit.FunSuite {
     }
   }
 
-  test("every defect row's fix resolves to a snapshot entry, in that library") {
-    DefectTable.rows.flatMap(_.fixes).foreach { link =>
-      val found = Contributions.byNumber(link.library, link.number)
-      assert(found.isDefined, s"${link.library} #${link.number} is not in the snapshot")
-    }
-  }
-
-  test("every defect row states what happens when nothing fixes it") {
-    DefectTable.rows.foreach { row =>
-      if row.fixes.isEmpty then assert(row.whenNoFix.nonEmpty, s"[${row.defect}] needs its note")
-    }
-  }
-
-  test("the refusal names the defect table lists are the ones the web script's API publishes") {
+  test("the refusal names the page shows are the ones the web script's API publishes") {
     // `HoconFormatterJs.nameOf` is the API; the site spells the names out here so that renaming
     // one there cannot leave the page naming a refusal nothing answers to.
     assertEquals(

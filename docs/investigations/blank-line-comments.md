@@ -1,5 +1,8 @@
 # Comments above a blank line
 
+**Closed on 2026-12-26.** The formatter works on sconfig's document engine, which keeps these
+comments; neither the option nor the fork described below is used any more.
+
 ## The gap
 
 sconfig attaches a comment to the field below it. A comment that a blank line separates from the
@@ -24,7 +27,7 @@ checks accept it.
    placeholder field before the parse and is put back after the render
    (`core/site-shared/.../CommentCarrier.scala`).
 
-The playground uses both, on a sconfig fork ([site](../site.md#running-ahead-of-the-release)); the
+The playground uses both, on a sconfig fork; the
 command line and the plugins use neither and refuse as before.
 
 ## Corpus, 1,650 files
@@ -84,8 +87,7 @@ defect inside the formatter, which AGENTS.md forbids.
 
 What becomes removable: the fork, the script, `coreSite` and the seam; the masking of blocks no
 field follows is the open question, since the option does not cover it (compare with the table
-above). The signal is `KeepDetachedCommentsGuardSpec`; the steps are in
-[site](../site.md#returning-to-upstream-sconfig).
+above).
 
 ## Decision
 

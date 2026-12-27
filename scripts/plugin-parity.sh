@@ -19,7 +19,6 @@ cmp "$fixture/input.conf" maven-plugin/src/it/options/src/main/resources/app.con
 cmp "$fixture/input.conf" mill-plugin/integration/resources/options-project/app/resources/app.conf
 cp "$fixture/.hocon-fmt.conf" "$scratch/.hocon-fmt.conf"
 cp "$fixture/input.conf" "$scratch/app.conf"
-scripts/fetch-sconfig-fork.sh
 sbt -batch -J-Xmx5g "-Dmaven.repo.local=$m2" coreJVM/publishM2 javaApi/publishM2 \
   "cliJVM/run $scratch/app.conf"
 cmp "$scratch/app.conf" "$fixture/expected.conf"

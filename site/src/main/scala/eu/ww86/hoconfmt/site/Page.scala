@@ -56,10 +56,10 @@ object Page {
       cls    := "release-refusals",
       h2("Refusals in this release"),
       p(
-        "v0.1.0 ships with the current refusal list: files the formatter cannot prove safe are refused. ",
-        "A JVM corpus check measured on 2026-10-13 refused 310 of 1,257 files (24.7%). ",
-        "The corpus includes parser test fixtures and non-HOCON .conf files; this is not a production prevalence estimate. ",
-        "The refusal list has not been reviewed by hand yet; the second release tightens it."
+        "A file the formatter cannot parse, or cannot prove safe to write, is left alone. ",
+        "A JVM corpus check measured on 2026-12-26 refused 67 of 1,257 files (5.3%): ",
+        "Lightbend's parser rejects 65 of them too, and 2 are not UTF-8. ",
+        "The corpus includes parser test fixtures and non-HOCON .conf files; this is not a production prevalence estimate."
       ),
       p(
         "For example, ",

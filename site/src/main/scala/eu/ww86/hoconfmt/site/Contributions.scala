@@ -40,7 +40,7 @@ object Contributions {
       PrState.Open,
       "Fields defined on the same line tied and came out in no defined order under `keepOriginOrder`; " +
         "they keep their parse order now, which is what lets an include and the fields sharing its " +
-        "line keep their places. The playground above runs on a build that carries it."
+        "line keep their places."
     ),
     Contribution(
       Sconfig,
@@ -191,8 +191,8 @@ object Contributions {
       Theme.Comments,
       PrState.Open,
       "A comment a blank line separates from the next field is dropped on parse (issue #646); " +
-        "`setKeepDetachedComments` attaches it to that field instead, off by default, and the " +
-        "playground above already runs on a build that carries it."
+        "`setKeepDetachedComments` attaches it to that field instead, off by default. The " +
+        "formatter keeps such comments without it."
     ),
     Contribution(
       Sconfig,
@@ -317,8 +317,8 @@ object Contributions {
       Theme.Ports,
       PrState.Released,
       "`${MY_LIST[]}` resolves to a list read from `MY_LIST_0`, `MY_LIST_1`, … — the " +
-        "env-variable list suffix the specification allows. It shipped in sconfig 2.1.0; the core " +
-        "pins 2.0.0, so the formatter still refuses it (ports #833)."
+        "env-variable list suffix the specification allows. It shipped in sconfig 2.1.0 " +
+        "(ports #833)."
     ),
     Contribution(
       Sconfig,

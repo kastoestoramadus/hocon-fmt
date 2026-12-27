@@ -1,14 +1,13 @@
 package eu.ww86.hoconfmt
 
-import org.ekrich.config.ConfigRenderOptions
+import org.ekrich.config.{ConfigException, ConfigFormatOptions, ConfigRenderOptions}
+import org.ekrich.config.parser.ConfigDocumentFactory
 
-/** Defects in sconfig itself, reproduced with a bare parse-render round trip: no include masking
-  * and no other code of ours is involved.
+/** Defects in sconfig itself, reproduced on bare sconfig with no code of ours involved. Most are in
+  * `Config.render`, which the formatter no longer uses; the document engine's are in their own section.
   *
   * The division of labour in this project is that everything except `include` handling is the
-  * library's job. So these are not ours to fix in `HoconFormatter` - they are upstream bugs, and
-  * `HoconFormatter` refuses unsafe output except for the documented numeric rendering
-  * limitation (#654), which remains accepted (see `NumericRenderingSpec`).
+  * library's job, so these are upstream bugs and not ours to fix in `HoconFormatter`.
   *
   * Each test asserts what sconfig *should* do, so it is RED while the bug is open. They are
   * therefore excluded from `sbt test` and from CI, and run on demand, on every platform, since
@@ -16,8 +15,8 @@ import org.ekrich.config.ConfigRenderOptions
   *
   * {{{ sbt libraryDefects }}}
   *
-  * When a future sconfig release fixes one, its test turns green - that is the signal to drop the
-  * corresponding refusal or flip the numeric acceptance pins, and update `docs/limitations.md`.
+  * When a future sconfig release fixes one, its test turns green - that is the signal to
+  * update `docs/limitations.md` and the counts in `AGENTS.md`.
   *
   * Examples are taken from the HOCON specification.
   * @see
@@ -241,6 +240,21 @@ class SconfigDefectsSpec extends munit.FunSuite with HoconTestSupport {
       )
     }
   }
+
+  // --- The document engine, which the formatter runs on -------------------------------------------
+
+  def formattedByLibrary(source: String): String =
+    ConfigDocumentFactory.parseString(source).format(ConfigFormatOptions.defaults).render
+
+  test("library: CRLF line endings should format alike with and without a comment") {
+    val formatted = formattedByLibrary("a = 1 # c\r\nb = 2\r\n")
+    assert(!formatted.contains("# c\r\nb = 2\n"), s"OPEN sconfig BUG: mixed line endings: [$formatted]")
+  }
+
+  test("library: a signed unicode escape should be rejected (ekrich/sconfig#640)") {
+    val _ = intercept[ConfigException](formattedByLibrary("a = \"\\u+041\""))
+  }
+
   def parseTime(source: String): Long = {
     val started = System.nanoTime()
     val parsed  = source.parsedConfig

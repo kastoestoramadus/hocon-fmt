@@ -28,11 +28,11 @@ app {
 
 The first release is the JVM core and the sbt 1.x, Gradle and Maven plugins. The sbt plugin for
 sbt 2 is built and tested but published later, together with Native binaries, npm, PyPI and Mill. v0.1.0 ships
-with the current refusal list:
-files the formatter cannot prove safe are refused. A JVM corpus check measured on 2026-10-13
-refused 310 of 1,257 files (24.7%); the corpus includes parser test fixtures and non-HOCON
-`.conf` files, so this is not a production prevalence estimate. The refusal list has not been
-reviewed by hand yet; the second release tightens it. Refusal never writes or breaks a file.
+with one rule for refusals: a file the formatter cannot parse, or cannot prove safe to write, is
+left alone. On 1,257 `.conf` files from 24 public repositories (measured on the JVM, 2026-12-26) it
+refused 67 (5.3%): Lightbend's parser rejects 65 of them too, most being configuration of other
+programs such as Redis or Mosquitto, and 2 are not UTF-8. The set includes parser test fixtures, so
+this is not a production prevalence estimate. Refusal never writes or breaks a file.
 See [known limitations](docs/limitations.md#refusals-in-v010).
 
 ## It refuses rather than corrupts
@@ -176,7 +176,6 @@ node -e "require('vm').runInThisContext(require('fs').readFileSync('web/target/b
 ## Build from source
 
 ```bash
-scripts/fetch-sconfig-fork.sh  # UPSTREAM-SCONFIG: the fork the document engine's format comes from; delete with it (docs/site.md)
 sbt test                    # core, cats and CLI on JVM, Scala.js and Native, plus web and site
 ```
 
