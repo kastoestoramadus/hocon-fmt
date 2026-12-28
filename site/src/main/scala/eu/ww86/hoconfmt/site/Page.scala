@@ -25,8 +25,8 @@ object Page {
         pre(
           cls := "quick-start",
           code(
-            """# from a checkout; check writes nothing
-              |sbt "cliJVM/run --check application.conf"""".stripMargin
+            """# check writes nothing
+              |cs launch eu.ww86:hocon-fmt-cli_3:0.1.0 -- --check application.conf""".stripMargin
           )
         )
       ),

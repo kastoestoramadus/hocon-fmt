@@ -203,7 +203,7 @@ Three builds of the same program:
 |---|---|---|
 | native binary | `pipx install hocon-fmt`, or `hocon-fmt-<os>-<arch>` from a GitHub release | 31 ms |
 | Node | `npx hocon-fmt` | 140 ms |
-| JVM | `cs launch eu.ww86:hocon-fmt-cli_3:<version> -- <args>`; `sbt "cliJVM/run <args>"` from a checkout | 720 ms |
+| JVM | `cs launch eu.ww86:hocon-fmt-cli_3:0.1.0 -- <args>`; `sbt "cliJVM/run <args>"` from a checkout | 720 ms |
 
 \* `--check` on one small file, averaged over 10 runs on one Linux machine.
 
@@ -571,9 +571,10 @@ released in lockstep with the plugin, so a build has nothing else to declare.
 
 ## ZIO library
 
-Add `"eu.ww86" %% "hocon-fmt-zio" % "0.1.0"` on the JVM, or use `%%%` in a
+v0.1.0 does not publish this module. Once a release does, add
+`"eu.ww86" %% "hocon-fmt-zio" % "<version>"` on the JVM, or use `%%%` in a
 Scala.js / Scala Native build. From a checkout, run
-`sbt coreJVM/publishLocal zioJVM/publishLocal` and use `0.1.0`, adding the
+`sbt coreJVM/publishLocal zioJVM/publishLocal` and use `0.1.1-SNAPSHOT`, adding the
 `coreJS`/`zioJS` or `coreNative`/`zioNative` pair for those platforms: the adapter
 depends on `hocon-fmt-core`, so publishing it alone resolves nothing.
 The adapter uses ZIO 2.1.26 and has no cats or cats-effect dependency.

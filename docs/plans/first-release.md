@@ -1,6 +1,7 @@
 # First release: blockers
 
-Written 2026-10-09 from `main` at `b4a441f`. Nothing is published yet. The runbook and the
+Written 2026-10-09 from `main` at `b4a441f`. **v0.1.0 has been on Maven Central since
+2026-12-28**; what is still unticked here belongs to later channels. The runbook and the
 one-time account setup are in [releasing](../releasing.md); this file only says what stands between
 `main` and a tag, in the order to do it. Tick a box in the pull request that closes it.
 
@@ -42,6 +43,7 @@ jobs. The hooks pin PyPI and npm versions, so they must not be advertised before
 - [ ] npm: account; the first version is published by hand from the release's tarball, then the
   trusted publisher is configured.
 - [x] Decide the first version: `0.1.0`.
+- [x] Publish v0.1.0 in the Central portal: both deployments, 2026-12-28.
 - [ ] After publish: tighten the process (see the end).
 
 ## Code
@@ -52,9 +54,8 @@ jobs. The hooks pin PyPI and npm versions, so they must not be advertised before
    `./gradlew publishPlugins` in the workflow behind the `gradle-plugin` checkbox). Missing:
    `pypa/gh-action-pypi-publish` with `environment: pypi` and `id-token: write`; an npm
    trusted-publisher job (npm >= 11.5.1) — the npm job packs the tarball but does not publish.
-2. **The Central uploads are unverified** (#28, #29, #31): `sonaUpload` and the Maven `deploy` have
-   never run with the real secrets. Building and signing have, in the dry run of 2026-12-27 on
-   `main` (Actions run 52080640084).
+2. **Done: the Central uploads** (#28, #29, #31). `sonaUpload` and the Maven `deploy` ran with the
+   real secrets on the tag (Actions run 52155700326), and the artifacts are public.
 3. **Version in six places** (`build.sbt`, `java-api/build.gradle.kts`, `gradle-plugin/build.gradle.kts`,
    `maven-plugin/pom.xml`, `mill-plugin/build.mill`, and the `additional_dependencies` of all four
    hooks in `.pre-commit-hooks.yaml`); `scripts/check-release-version.sh` guards the tag and
@@ -66,10 +67,10 @@ jobs. The hooks pin PyPI and npm versions, so they must not be advertised before
 5. **Release notes.** `gh release create --generate-notes` is the only text today. Write them from
    the improvement log's "Look at again before a release" column (below) and the user-facing
    changes since #21.
-6. **The page's "until it is out" line.** `UseIt.scala` says every channel runs from a checkout
+6. **Done: the page's "until it is out" line.** `UseIt.scala` says every channel runs from a checkout
    (improvement-log entry #69). Remove the sentence in the release PR, with the coordinates in the
    usage lines pointing at the real version.
-7. **`docs/releasing.md` and `ideas.md`** say "nothing has been released yet" in several places;
+7. **Done: `docs/releasing.md` and `ideas.md`** said "nothing has been released yet" in several places;
    update after the first release, along with the `rev:` example.
 
 ## Review of the improvement log
@@ -92,9 +93,9 @@ release (the rest are post-release or upstream-dependent):
 
 ## The site's Scala showcase
 
-After publishing 0.1.0, verify the core, cats, ZIO and Java API coordinates on Maven Central,
-then flip the single `ScalaShowcase.released` constant and update its pre-release test.
-Exercise the URL hand-off with edited code on every Scala tab.
+`ScalaShowcase.published` names the tabs whose coordinates are on Maven Central: core, cats and the
+Java API since 0.1.0. Add `zio` and `scalajs` when a release carries them, and exercise the URL
+hand-off with edited code on each tab added.
 The Java example remains a copyable Java source: Scastie runs Scala, not Java sources.
 
 The page controls the submitted Scala version and dependencies; Scastie's build-settings editor

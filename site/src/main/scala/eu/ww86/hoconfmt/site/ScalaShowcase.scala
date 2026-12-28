@@ -6,8 +6,8 @@ import org.scalajs.dom
 import scala.scalajs.js
 
 object ScalaShowcase {
-  // Release changes this only after the coordinates resolve from Maven Central.
-  val released     = false
+  // The integrations whose every coordinate in `buildConfig` resolves from Maven Central.
+  val published    = Set("java", "core", "cats")
   val scalaVersion = "3.9.0"
 
   def dependencyError(code: String): Option[String] = {
@@ -53,7 +53,8 @@ object ScalaShowcase {
     }
 
   def apply(integration: UseIt.Integration, source: Var[String]): HtmlElement = {
-    val error = source.signal.map(dependencyError)
+    val error    = source.signal.map(dependencyError)
+    val runnable = published(integration.id) && integration.id != "java"
     div(
       p(
         "Edit this example or enter your own code. The build sent by this page contains only this API and its required dependencies."
@@ -72,9 +73,9 @@ object ScalaShowcase {
       button(
         typ := "button",
         "Run in Scastie",
-        disabled <-- error.map(e => !released || e.nonEmpty || integration.id == "java"),
+        disabled <-- error.map(e => !runnable || e.nonEmpty),
         onClick --> { _ =>
-          if (released && integration.id != "java") {
+          if (runnable) {
             scastieUrl(integration, source.now()).foreach { url =>
               // No visitor code is evaluated in the page; Scastie owns the remote execution.
               val _ = dom.window.open(url, "_blank", "noopener,noreferrer")
@@ -84,7 +85,8 @@ object ScalaShowcase {
       ),
       p(
         cls := "muted",
-        (if (released) "" else "Run in Scastie works after the first release. ") +
+        (if (published(integration.id)) ""
+         else "v0.1.0 does not publish this module, so Run in Scastie stays off until a release does. ") +
           "Scastie can change its own build settings; this restriction applies to what our page sends."
       ),
       if (integration.id == "java")

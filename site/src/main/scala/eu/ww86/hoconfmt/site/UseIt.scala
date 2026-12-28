@@ -13,7 +13,8 @@ object UseIt {
   // Keep the publication status consistent with the Mill section of docs/usage.md.
   val millNote =
     "Second-wave plugin: tested on Mill 1.1.4 and 1.1.10; excluded from the first publish selection."
-  val laterNote = "Not published at v0.1.0: this channel ships in wave 2. Until then run the JVM CLI from a checkout."
+  val laterNote =
+    "Not published at v0.1.0: this channel ships in wave 2. Until then run the JVM CLI from Maven Central."
   final case class Integration(id: String, title: String, module: Option[String] = None)
   val integrations = List(
     Integration("native", "CLI native"),

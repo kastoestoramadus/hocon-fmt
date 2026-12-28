@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "eu.ww86"
-version = "0.1.0"
+version = "0.1.1-SNAPSHOT"
 
 repositories {
     // Until the core reaches Maven Central, `sbt coreJVM/publishM2` is what puts it here.

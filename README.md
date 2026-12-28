@@ -2,8 +2,8 @@
 
 A formatter for [HOCON](https://github.com/lightbend/config/blob/main/HOCON.md) configuration
 files: plugins for sbt, Gradle and Maven and a command line tool, all running one Scala 3 core.
-The Gradle plugin follows the first release at the same version. Native binaries, npm and PyPI packages, pre-commit hooks and a Mill plugin follow later; the sbt
-plugin is built and tested for sbt 2 as well, and that flavour is published after the first release.
+v0.1.0 is on Maven Central. The Gradle plugin follows at the same version. Native binaries, npm and PyPI packages, pre-commit hooks and a Mill plugin follow later; the sbt
+plugin is built and tested for sbt 2 as well, and that flavour is published later.
 
 ```
 $ cat application.conf
@@ -60,21 +60,25 @@ with the formatter version and a minimal example.
 
 | channel | |
 |---|---|
-| ZIO library | `hocon-fmt-zio`: typed refusals, file formatting and streamed checks; JVM / Native, text on Scala.js |
-| command line | `hocon-fmt [--check] [--separator =|:] <file>...`: run from a checkout with `sbt "cliJVM/run <args>"` at v0.1.0; native binaries, `pipx` and `npx` packages follow in wave 2 |
+| ZIO library | `hocon-fmt-zio`, not in v0.1.0: typed refusals, file formatting and streamed checks; JVM / Native, text on Scala.js |
+| command line | `hocon-fmt [--check] [--separator =|:] <file>...`: `cs launch eu.ww86:hocon-fmt-cli_3:0.1.0 -- <args>` ([coursier](https://get-coursier.io), Java 17+); native binaries, `pipx` and `npx` packages follow in wave 2 |
 | pre-commit | hooks `hocon-fmt` and `hocon-fmt-check` from this repository, running the native binary. The hooks ship in wave 2: they pin PyPI and npm versions published only then |
-| sbt | `addSbtPlugin("eu.ww86" % "sbt-hocon-fmt" % "0.1.0")`, then `hoconFormat` / `hoconFormatCheck`; the sbt 2 flavour (`_sbt2_3`, same coordinates) is built and tested, published after the first release |
-| Gradle | `id("eu.ww86.hocon-fmt")`, then `hoconFormat` / `hoconFormatCheck` (part of `check`); published after the first release |
+| sbt | `addSbtPlugin("eu.ww86" % "sbt-hocon-fmt" % "0.1.0")`, then `hoconFormat` / `hoconFormatCheck`; the sbt 2 flavour (`_sbt2_3`, same coordinates) is built and tested, published later |
+| Gradle | `id("eu.ww86.hocon-fmt")`, then `hoconFormat` / `hoconFormatCheck` (part of `check`); not on the Plugin Portal yet |
 | Maven | `hocon-fmt-maven-plugin`, goals `format` / `check` (bound to `verify`) |
 | Mill | second wave: tested on Mill 1.1.4 and 1.1.10 through an isolated Java API loader. `eu.ww86::mill-hocon-fmt`, trait `HoconFormatterModule`, then `__.hoconFormat` / `__.hoconFormatCheck` |
 
 Configuration for each: [usage](docs/usage.md). A browser build for web pages is on its way:
 see [playground](docs/playground.md).
 
-**Status:** nothing is published yet; [releasing](docs/releasing.md) lists what publishing needs.
-Until then, every channel can be tried from a checkout.
+**Status:** v0.1.0 is on Maven Central: the core, the cats-effect adapter, the command line, the Java API and
+the sbt 1.x and Maven plugins. The other channels can be tried from a checkout;
+[releasing](docs/releasing.md) lists what publishing them needs.
 
 ## Try it from a checkout
+
+For the channels v0.1.0 does not publish, or for a change that is not released yet. A checkout builds
+`0.1.1-SNAPSHOT`, so the snippets here name that version.
 
 You need Java 17+, sbt, Node and clang; Python and pre-commit for the hooks. One command builds
 the command line tools and puts the core and the sbt plugin where local builds find them:
@@ -124,7 +128,7 @@ and Node, the same way in a throwaway repository.
 
 ```scala
 // project/plugins.sbt
-addSbtPlugin("eu.ww86" % "sbt-hocon-fmt" % "0.1.0")
+addSbtPlugin("eu.ww86" % "sbt-hocon-fmt" % "0.1.1-SNAPSHOT")
 ```
 
 **Gradle**: `(cd gradle-plugin && ./gradlew publishToMavenLocal)`, then in a project with
@@ -137,7 +141,7 @@ a Gradle of your own, this checkout's wrapper works from the project:
 pluginManagement { repositories { mavenLocal(); gradlePluginPortal() } }
 
 // build.gradle.kts
-plugins { id("eu.ww86.hocon-fmt") version "0.1.0" }
+plugins { id("eu.ww86.hocon-fmt") version "0.1.1-SNAPSHOT" }
 repositories { mavenLocal(); mavenCentral() }
 ```
 
@@ -149,7 +153,7 @@ or `/path/to/hocon-fmt/maven-plugin/mvnw` in place of `mvn`.
 <plugin>
   <groupId>eu.ww86</groupId>
   <artifactId>hocon-fmt-maven-plugin</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1-SNAPSHOT</version>
 </plugin>
 ```
 
@@ -160,7 +164,7 @@ a build with `app/resources/application.conf`, and run `./mill __.hoconFormatChe
 
 ```scala
 //| mvnDeps:
-//| - eu.ww86::mill-hocon-fmt::0.1.0
+//| - eu.ww86::mill-hocon-fmt::0.1.1-SNAPSHOT
 package build
 import mill.*, javalib.*
 import eu.ww86.hoconfmt.mill.HoconFormatterModule

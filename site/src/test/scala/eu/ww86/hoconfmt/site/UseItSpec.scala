@@ -20,7 +20,7 @@ class UseItSpec extends munit.FunSuite {
     val _         = document.selectDynamic("body").appendChild(container)
     container
   }
-  val unpublished = "v0.1.0 does not publish this module"
+  val unpublished                                                 = "v0.1.0 does not publish this module"
   def nodes(container: js.Dynamic, tag: String): List[js.Dynamic] =
     container
       .findAll((n: js.Dynamic) => n.tagName.asInstanceOf[String] == tag)

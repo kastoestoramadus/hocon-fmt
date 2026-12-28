@@ -13,8 +13,11 @@ writes or breaks a file. The dated JVM measurement and corpus caveat are in
 The owner chooses **what is published** (Q26, 2026-10-14), replacing decision 61's
 wave-based warn-and-skip policy. A selected target with missing credentials or prerequisites
 fails the shared preflight before the first upload. An unselected target is skipped and needs
-no credentials. Nothing has been released yet. The dry run of 2026-12-27 built and signed `core` and the sbt,
-Maven and Gradle plugins with the real key; registry uploads remain untested.
+no credentials.
+
+**v0.1.0 has been on Maven Central since 2026-12-28**: core, cats adapter, CLI, Java API, and the sbt 1.x and
+Maven plugins, staged by the tag's run 52155700326 and published by the owner. The upload to the
+Gradle Plugin Portal is still untested.
 
 `workflow_dispatch` offers a boolean for each target below. `core`, `sbt-plugin` and
 `maven-plugin` default to true; the others default to false. `dry_run` defaults to true:
@@ -51,14 +54,14 @@ announcing the plugins. The job summaries list the selection, skipped targets, d
 successful upload; Central uploads remain staged until the owner's Publish click.
 
 For a tag push publishing only the JVM artifacts, set `RELEASE_TARGETS` to `core` in repository
-variables, then push a version tag on main, for example `git push origin v0.1.0`. This uploads
+variables, then push a version tag on main, for example `git push origin v0.1.1`. This uploads
 core, cats, CLI and Java API, and skips all plugins and later channels.
 
 For a manual dry run of core and the Maven plugin, select the branch in Actions → Release →
 Run workflow, leave `dry_run` checked, check `core` and `maven-plugin`, and uncheck every other
 target. Approve the `release` environment; both selected channels are built and signed and no
 upload occurs. A dispatch ignores `RELEASE_TARGETS` and uses only its checkboxes. To publish
-that subset, dispatch from `v0.1.0` and explicitly uncheck `dry_run` after the dry run succeeds.
+that subset, dispatch from the version tag and explicitly uncheck `dry_run` after the dry run succeeds.
 
 The sbt release set remains closed under its POM dependencies and the Java API used at run time
 by all three plugins (`sbt checkReleaseSet`). The workflow signs and uploads only the selected
@@ -83,7 +86,7 @@ portion: four JVM projects for `core`, `sbtPlugin` for `sbt-plugin`, or both. Th
 The Mill adapter is tested on Mill 1.1.4 and 1.1.10 through an isolated Java API loader. It remains
 a second-wave artifact; its upload step in `release.yml` is disabled.
 
-The names are free on every registry (checked 2026-09-26).
+The names not yet taken by us were free on every registry when checked on 2026-09-26.
 
 ## One-time setup
 
@@ -96,7 +99,9 @@ Done; recorded here so it can be redone. Artifacts are published under the group
 
 1. The namespace `eu.ww86` is verified at [central.sonatype.com](https://central.sonatype.com)
    through a TXT record on `ww86.eu` (Publishing → Namespaces). The record has served its purpose
-   and may be removed. A group id cannot change after the first release.
+   and may be removed. The group id can no longer change. The namespace belongs to the portal
+   account that signs in **through GitHub**; signing in through Google opens another account, with
+   no namespace and an empty Deployments list.
 2. The portal's user token (account menu → Generate User Token), not the account's own password,
    is what publishing uses.
 3. The signing key is RSA 4096, key id `C273E77F6DDCBD56`, valid until 2028-10-06 and published on
@@ -119,7 +124,7 @@ that bundle using the `central` server token, rather than deploying to a Maven r
 See [Sonatype's Maven publishing guide](https://central.sonatype.org/publish/publish-portal-maven/).
 Both deployments await a Publish click under Publish → Deployments. The core and Java API are
 also published to a private local Maven repository so plugin builds work before Central has
-the first version. Selecting Mill fails preflight until its Scala version catches up and publishing is enabled.
+the version. Selecting Mill fails preflight until its Scala version catches up and publishing is enabled.
 
 ### Gradle Plugin Portal
 
@@ -246,7 +251,7 @@ does not hold the secrets for the default six hours.
    Update the build versions and checkout instructions together; keep the hook pins and
    released usage examples on the published version until the next release.
 
-Until the artifacts are on Maven Central, the Gradle and Maven builds resolve the Java API, and the
+A development version is not on Maven Central, so the Gradle and Maven builds resolve the Java API, and the
 core through it, from Maven Local: run `sbt coreJVM/publishM2 javaApi/publishM2` before either
 build. The Mill build resolves the core from the local
 Ivy repository: run `sbt coreJVM/publishLocal` before building it. The java-api tests load the jar sbt publishes,
@@ -314,8 +319,8 @@ Three scratch consumer builds resolved from it alone, with no Maven Local or Ivy
   formatting, a missing path exits 2 with `cannot read <path>: no such file`. Resolving it without
   `hocon-fmt-cats_3` fails, which is why the adapter is in the set.
 
-Signing ran with the real key on 2026-12-27, in the `central` job: sbt, Maven and Gradle. Still to
-verify, and only with the real secrets: the uploads. Mill remains deferred. The user-facing text of the release is
+Signing ran with the real key on 2026-12-27, in the `central` job: sbt, Maven and Gradle. The sbt and
+Maven uploads ran the same day, from the tag. Mill remains deferred. The user-facing text of the release is
 [plans/release-notes-0.1.0.md](plans/release-notes-0.1.0.md).
 
 ## Trying a release

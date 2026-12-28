@@ -107,8 +107,8 @@ still to build. The first four ship in wave 2, with PyPI, npm and the release bi
 - **GitHub release binary** — the native binary attached to a release, downloaded by hand.
 - **Homebrew tap** — `brew install kastoestoramadus/tap/hocon-fmt` on macOS and Linux; entry below.
 - **coursier** — `cs install hocon-fmt` for the Scala crowd; the same channel serves pre-commit
-  through `language: coursier`, which pre-commit 4.6.2 supports and which needs `cs` on PATH and
-  the JVM CLI on Maven Central, and starts slower than the native binary; entry below.
+  through `language: coursier`, which pre-commit 4.6.2 supports and which needs `cs` on PATH (the
+  JVM CLI is on Maven Central since v0.1.0), and starts slower than the native binary; entry below.
 - **Docker** — `docker run ghcr.io/kastoestoramadus/hocon-fmt ...` for CI that runs containers;
   entry below.
 - **GitHub Action** — `uses: kastoestoramadus/hocon-fmt-action@v1`, checking with an annotation
