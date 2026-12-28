@@ -242,8 +242,8 @@ class ComponentSpec extends munit.FunSuite {
       "and the playground is a real section to land on"
     )
     val quickStart = find(container, "quick-start").textContent.asInstanceOf[String]
-    assert(quickStart.contains("cliJVM/run --check application.conf"), quickStart)
-    assert(quickStart.contains("# from a checkout"), quickStart)
+    assert(quickStart.contains("cs launch eu.ww86:hocon-fmt-cli_3:0.1.0 -- --check application.conf"), quickStart)
+    assert(!quickStart.contains("checkout"), quickStart)
     val _ = root.unmount()
   }
 

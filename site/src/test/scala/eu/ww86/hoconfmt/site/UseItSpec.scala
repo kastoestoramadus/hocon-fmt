@@ -20,6 +20,7 @@ class UseItSpec extends munit.FunSuite {
     val _         = document.selectDynamic("body").appendChild(container)
     container
   }
+  val unpublished = "v0.1.0 does not publish this module"
   def nodes(container: js.Dynamic, tag: String): List[js.Dynamic] =
     container
       .findAll((n: js.Dynamic) => n.tagName.asInstanceOf[String] == tag)
@@ -62,17 +63,28 @@ class UseItSpec extends munit.FunSuite {
     assertEquals(nodes(container, "PRE").size, 1)
     val _ = root.unmount()
   }
-  test("hash restores an API; code is editable and remote run is disabled before release") {
+  test("hash restores a published API; code is editable and runs remotely until it names a dependency") {
     val container = installed("#use-it-core")
     val root      = render(container.asInstanceOf[dom.Element], UseIt())
     val box       = nodes(container, "TEXTAREA").head
     assert(box.value.asInstanceOf[String].contains("HoconFormatter"))
-    assertEquals(named(container, "Run in Scastie").disabled.asInstanceOf[Boolean], true)
-    assert(container.textContent.asInstanceOf[String].contains("works after the first release"))
+    assertEquals(named(container, "Run in Scastie").disabled.asInstanceOf[Boolean], false)
+    assert(!container.textContent.asInstanceOf[String].contains(unpublished))
     box.updateDynamic("value")("//> using dep evil:library:1")
     val _ = box.fire("input")
     assert(container.textContent.asInstanceOf[String].contains("Dependencies are fixed"))
+    assertEquals(named(container, "Run in Scastie").disabled.asInstanceOf[Boolean], true)
     val _ = root.unmount()
+  }
+  test("only the APIs whose coordinates are on Maven Central run remotely") {
+    val runs = List("core" -> true, "cats" -> true, "zio" -> false, "scalajs" -> false)
+    runs.foreach { case (id, published) =>
+      val container = installed(s"#use-it-$id")
+      val root      = render(container.asInstanceOf[dom.Element], UseIt())
+      assertEquals(named(container, "Run in Scastie").disabled.asInstanceOf[Boolean], !published, id)
+      assertEquals(container.textContent.asInstanceOf[String].contains(unpublished), !published, id)
+      val _ = root.unmount()
+    }
   }
   test("every API rejects dependency and launcher directives before hand-off") {
     val container = installed("#use-it-zio")
@@ -95,7 +107,7 @@ class UseItSpec extends munit.FunSuite {
     val _ = root.unmount()
   }
   test("the wave-2 command line channels say they are not published yet; sbt is the default") {
-    val later  = "Not published at v0.1.0: this channel ships in wave 2. Until then run the JVM CLI from a checkout."
+    val later  = "Not published at v0.1.0: this channel ships in wave 2. Until then run the JVM CLI from Maven Central."
     val native = installed("#use-it-native")
     val root   = render(native.asInstanceOf[dom.Element], UseIt())
     assert(native.textContent.asInstanceOf[String].contains(later))
