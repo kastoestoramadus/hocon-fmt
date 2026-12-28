@@ -64,18 +64,9 @@ object ScalaShowcase {
         "Edit this example or enter your own code. The build sent by this page contains only this API and its required dependencies."
       ),
       pre(code(buildConfig(integration))),
-      label(
-        if (integration.id == "java") "Java code (also callable from Kotlin)" else "Scala code",
-        textArea(
-          cls  := "conf showcase-code",
-          rows := 14,
-          value <-- source.signal,
-          onInput.mapToValue --> source.writer
-        )
-      ),
-      p(role := "status", child.text <-- error.map(_.getOrElse(""))),
       button(
         typ := "button",
+        cls := "run-scastie",
         "Run in Scastie",
         disabled <-- error.map(e => !runnable || e.nonEmpty),
         onClick --> { _ =>
@@ -103,6 +94,16 @@ object ScalaShowcase {
           "Scala.js uses the core module. JavaScript callers use the separate web bundle's HoconFormatter global; web is not a Maven artifact."
         )
       else emptyNode,
+      p(role := "status", child.text <-- error.map(_.getOrElse(""))),
+      label(
+        if (integration.id == "java") "Java code (also callable from Kotlin)" else "Scala code",
+        textArea(
+          cls  := "conf showcase-code",
+          rows := 18,
+          value <-- source.signal,
+          onInput.mapToValue --> source.writer
+        )
+      ),
       p(
         cls := "muted",
         "Scala execution runs remotely in Scastie. Local Scala execution is not available on this page yet."
