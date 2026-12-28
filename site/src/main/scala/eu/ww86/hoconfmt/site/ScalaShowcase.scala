@@ -27,7 +27,9 @@ object ScalaShowcase {
     val dependencies = modules.map(name => s""""eu.ww86" % "$name" % "0.1.0"""")
     val runtime      = if (integration.id == "scalajs") List(""""org.ekrich" % "sjavatime_sjs1_3" % "1.5.0"""") else Nil
     // Scastie reuses one JVM, where a second IOApp finds the runtime of the first shut down and hangs.
-    val fork = if (integration.id == "cats") "\nrun / fork := true" else ""
+    // Its console shows the forked JVM's own stdout, not what sbt logs for it.
+    val fork =
+      if (integration.id == "cats") "\nrun / fork := true\nrun / outputStrategy := Some(StdoutOutput)" else ""
     s"libraryDependencies ++= Seq(${(dependencies ++ runtime).mkString(", ")})$fork"
   }
 
