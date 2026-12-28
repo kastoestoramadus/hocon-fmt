@@ -178,7 +178,19 @@ class ComponentSpec extends munit.FunSuite {
     assertEquals(sections, List("playground", "release-scope", "use-it", "release-refusals", "limits", "contributions"))
     val scope = find(container, "release-scope").textContent.asInstanceOf[String]
     assert(scope.contains("What v0.1.0 covers"), scope)
-    assert(scope.contains("JVM core") && scope.contains("sbt 1.x and Maven plugins"), scope)
+    assert(
+      scope.contains(
+        "the JVM core, the cats-effect adapter, the command line, the Java API and the sbt 1.x and Maven plugins"
+      ),
+      scope
+    )
+    val page = container.textContent.asInstanceOf[String]
+    assert(
+      page.contains(
+        "The first release covers the JVM core, the cats-effect adapter, the command line, the Java API and the sbt 1.x and Maven plugins."
+      ),
+      page
+    )
     assert(scope.contains("The Gradle plugin follows at the same version"), scope)
     val refusals = find(container, "release-refusals")
     val prose    = refusals.textContent.asInstanceOf[String]

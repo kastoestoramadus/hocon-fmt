@@ -135,6 +135,11 @@ class UseItSpec extends munit.FunSuite {
     val _ = root.unmount()
   }
 
+  test("a channel built from a checkout names the version a checkout builds") {
+    assert(UseItExamples.commands("gradle").contains("version \"0.1.1-SNAPSHOT\""), UseItExamples.commands("gradle"))
+    assert(UseItExamples.commands("mill").contains("mill-hocon-fmt::0.1.1-SNAPSHOT"), UseItExamples.commands("mill"))
+  }
+
   test("the pre-commit tab carries the wave-2 note, in the docs' words") {
     val container = installed("#use-it-pre-commit")
     val root      = render(container.asInstanceOf[dom.Element], UseIt())
