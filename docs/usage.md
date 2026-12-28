@@ -203,7 +203,7 @@ Three builds of the same program:
 |---|---|---|
 | native binary | `pipx install hocon-fmt`, or `hocon-fmt-<os>-<arch>` from a GitHub release | 31 ms |
 | Node | `npx hocon-fmt` | 140 ms |
-| JVM | `cs launch eu.ww86:hocon-fmt-cli_3:<version> -- <args>`; `sbt "cliJVM/run <args>"` from a checkout | 720 ms |
+| JVM | `cs launch eu.ww86:hocon-fmt-cli_3:0.1.0 -- <args>`; `sbt "cliJVM/run <args>"` from a checkout | 720 ms |
 
 \* `--check` on one small file, averaged over 10 runs on one Linux machine.
 
@@ -218,7 +218,8 @@ eu.ww86:hocon-fmt-cli_3:<version>`.
 ## cats-effect library
 
 `hocon-fmt-cats` supplies file operations on the JVM, Scala.js under Node and Scala Native.
-Use `"eu.ww86" %% "hocon-fmt-cats" % "0.1.0"` on the JVM, or `%%%` in a cross-project.
+Use `"eu.ww86" %% "hocon-fmt-cats" % "0.1.0"` on the JVM. v0.1.0 publishes the JVM artifact only; once
+a release carries the Scala.js and Native ones, use `%%%` in a cross-project.
 Node applications also supply one `java.time` implementation, for example
 `"org.ekrich" %%% "sjavatime" % "1.5.0"`; cats-effect already supplies one on Native.
 
@@ -501,9 +502,9 @@ Until then, publish it from a checkout as the [README](../README.md#try-it-from-
 
 ```kotlin
 plugins {
-    id("eu.ww86.hocon-fmt") version "0.1.0"
+    id("eu.ww86.hocon-fmt") version "0.1.1-SNAPSHOT"
 }
-repositories { mavenCentral() } // the plugin resolves the formatter through the project
+repositories { mavenLocal(); mavenCentral() } // the plugin resolves the formatter through the project
 
 hoconFormatter {
     source.setFrom(fileTree("config") { include("**/*.conf") }) // default: *.conf and *.hocon under src
@@ -523,7 +524,7 @@ The plugin loads the Java API and its Scala runtime separately, so Mill 1.1.x ne
 
 ```scala
 //| mvnDeps:
-//| - eu.ww86::mill-hocon-fmt::0.1.0
+//| - eu.ww86::mill-hocon-fmt::0.1.1-SNAPSHOT
 package build
 
 import mill.*, javalib.*
@@ -571,9 +572,10 @@ released in lockstep with the plugin, so a build has nothing else to declare.
 
 ## ZIO library
 
-Add `"eu.ww86" %% "hocon-fmt-zio" % "0.1.0"` on the JVM, or use `%%%` in a
+v0.1.0 does not publish this module. Once a release does, add
+`"eu.ww86" %% "hocon-fmt-zio" % "<version>"` on the JVM, or use `%%%` in a
 Scala.js / Scala Native build. From a checkout, run
-`sbt coreJVM/publishLocal zioJVM/publishLocal` and use `0.1.0`, adding the
+`sbt coreJVM/publishLocal zioJVM/publishLocal` and use `0.1.1-SNAPSHOT`, adding the
 `coreJS`/`zioJS` or `coreNative`/`zioNative` pair for those platforms: the adapter
 depends on `hocon-fmt-core`, so publishing it alone resolves nothing.
 The adapter uses ZIO 2.1.26 and has no cats or cats-effect dependency.

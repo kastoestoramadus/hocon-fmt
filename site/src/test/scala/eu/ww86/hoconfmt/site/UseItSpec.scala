@@ -20,6 +20,7 @@ class UseItSpec extends munit.FunSuite {
     val _         = document.selectDynamic("body").appendChild(container)
     container
   }
+  val unpublished                                                 = "v0.1.0 does not publish this module"
   def nodes(container: js.Dynamic, tag: String): List[js.Dynamic] =
     container
       .findAll((n: js.Dynamic) => n.tagName.asInstanceOf[String] == tag)
@@ -62,17 +63,34 @@ class UseItSpec extends munit.FunSuite {
     assertEquals(nodes(container, "PRE").size, 1)
     val _ = root.unmount()
   }
-  test("hash restores an API; code is editable and remote run is disabled before release") {
+  test("hash restores a published API; code is editable and runs remotely until it names a dependency") {
     val container = installed("#use-it-core")
     val root      = render(container.asInstanceOf[dom.Element], UseIt())
     val box       = nodes(container, "TEXTAREA").head
     assert(box.value.asInstanceOf[String].contains("HoconFormatter"))
-    assertEquals(named(container, "Run in Scastie").disabled.asInstanceOf[Boolean], true)
-    assert(container.textContent.asInstanceOf[String].contains("works after the first release"))
+    assertEquals(named(container, "Run in Scastie").disabled.asInstanceOf[Boolean], false)
+    assert(!container.textContent.asInstanceOf[String].contains(unpublished))
     box.updateDynamic("value")("//> using dep evil:library:1")
     val _ = box.fire("input")
     assert(container.textContent.asInstanceOf[String].contains("Dependencies are fixed"))
+    assertEquals(named(container, "Run in Scastie").disabled.asInstanceOf[Boolean], true)
     val _ = root.unmount()
+  }
+  test("only the APIs whose coordinates are on Maven Central run remotely") {
+    val tabs = List(
+      ("core", true, true),
+      ("cats", true, true),
+      ("java", true, false), // published, but Scastie takes no Java
+      ("zio", false, false),
+      ("scalajs", false, false)
+    )
+    tabs.foreach { case (id, published, runs) =>
+      val container = installed(s"#use-it-$id")
+      val root      = render(container.asInstanceOf[dom.Element], UseIt())
+      assertEquals(named(container, "Run in Scastie").disabled.asInstanceOf[Boolean], !runs, id)
+      assertEquals(container.textContent.asInstanceOf[String].contains(unpublished), !published, id)
+      val _ = root.unmount()
+    }
   }
   test("every API rejects dependency and launcher directives before hand-off") {
     val container = installed("#use-it-zio")
@@ -95,7 +113,7 @@ class UseItSpec extends munit.FunSuite {
     val _ = root.unmount()
   }
   test("the wave-2 command line channels say they are not published yet; sbt is the default") {
-    val later  = "Not published at v0.1.0: this channel ships in wave 2. Until then run the JVM CLI from a checkout."
+    val later  = "Not published at v0.1.0: this channel ships in wave 2. Until then run the JVM CLI from Maven Central."
     val native = installed("#use-it-native")
     val root   = render(native.asInstanceOf[dom.Element], UseIt())
     assert(native.textContent.asInstanceOf[String].contains(later))
@@ -115,6 +133,11 @@ class UseItSpec extends munit.FunSuite {
     val usage = js.Dynamic.global.require("fs").readFileSync("docs/usage.md", "utf8").asInstanceOf[String]
     assert(usage.contains(note))
     val _ = root.unmount()
+  }
+
+  test("a channel built from a checkout names the version a checkout builds") {
+    assert(UseItExamples.commands("gradle").contains("version \"0.1.1-SNAPSHOT\""), UseItExamples.commands("gradle"))
+    assert(UseItExamples.commands("mill").contains("mill-hocon-fmt::0.1.1-SNAPSHOT"), UseItExamples.commands("mill"))
   }
 
   test("the pre-commit tab carries the wave-2 note, in the docs' words") {
@@ -159,6 +182,13 @@ class UseItSpec extends munit.FunSuite {
     assertEquals(inputs.sbtConfigExtra.asInstanceOf[String], ScalaShowcase.buildConfig(core))
     assertEquals(inputs.target.Scala3.scalaVersion.asInstanceOf[String], "3.9.0")
     assert(ScalaShowcase.scastieUrl(core, "import $ivy.`x:y:1`").isLeft)
+  }
+
+  // Scastie runs programs in one JVM: a second cats-effect program there finds the runtime of the
+  // first one shut down and hangs until the 30-second limit.
+  test("the cats-effect build asks Scastie for a JVM of its own") {
+    val forks = UseIt.integrations.filter(i => ScalaShowcase.buildConfig(i).contains("run / fork := true")).map(_.id)
+    assertEquals(forks, List("cats"))
   }
 
   test("API edits survive selecting another integration") {

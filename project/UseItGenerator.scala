@@ -22,7 +22,7 @@ object UseItGenerator {
     val commands = Seq(
       "native"     -> "pipx install hocon-fmt",
       "npm"        -> "npx hocon-fmt",
-      "jvm"        -> "sbt \"cliJVM/run <args>\"",
+      "jvm"        -> "cs launch eu.ww86:hocon-fmt-cli_3:0.1.0 -- <args>",
       "pre-commit" -> block("pre-commit"),
       "sbt"        -> block("sbt"),
       "gradle"     -> block("Gradle"),

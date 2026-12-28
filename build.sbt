@@ -16,7 +16,7 @@ val munitCatsEffect = "2.2.1"
 val munitScalaCheck = "1.2.0"
 
 ThisBuild / scalaVersion := scala3
-ThisBuild / version      := "0.1.0"
+ThisBuild / version      := "0.1.1-SNAPSHOT"
 // Before 1.0 a minor version may break binary compatibility; a patch may not.
 ThisBuild / versionScheme := Some("early-semver")
 // The compiler enforces what review would otherwise have to catch: a match that misses a case (a
