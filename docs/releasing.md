@@ -333,8 +333,8 @@ pipx run hocon-fmt --check application.conf          # the wheel, native
 npx hocon-fmt@<version> --check application.conf     # the npm package
 ```
 
-Try the ZIO usage example from [usage](usage.md) on the JVM and Native, and the text API on
-Scala.js, with the released adapter version and no local repository configured. Check a refused
+Once a release carries the ZIO adapter, which v0.1.0 does not, try its example from
+[usage](usage.md) on the JVM and Native, and the text API on Scala.js, with the released adapter version and no local repository configured. Check a refused
 file stays untouched and a streamed check still reports a later readable file.
 
 Try the sbt 1.x and Maven plugins as [usage](usage.md) shows them for v0.1.0; try Gradle and

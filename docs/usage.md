@@ -218,7 +218,8 @@ eu.ww86:hocon-fmt-cli_3:<version>`.
 ## cats-effect library
 
 `hocon-fmt-cats` supplies file operations on the JVM, Scala.js under Node and Scala Native.
-Use `"eu.ww86" %% "hocon-fmt-cats" % "0.1.0"` on the JVM, or `%%%` in a cross-project.
+Use `"eu.ww86" %% "hocon-fmt-cats" % "0.1.0"` on the JVM. v0.1.0 publishes the JVM artifact only; once
+a release carries the Scala.js and Native ones, use `%%%` in a cross-project.
 Node applications also supply one `java.time` implementation, for example
 `"org.ekrich" %%% "sjavatime" % "1.5.0"`; cats-effect already supplies one on Native.
 

@@ -26,7 +26,9 @@ object ScalaShowcase {
       if (integration.id == "cats" || integration.id == "zio") List("hocon-fmt-core_3", artifact) else List(artifact)
     val dependencies = modules.map(name => s""""eu.ww86" % "$name" % "0.1.0"""")
     val runtime      = if (integration.id == "scalajs") List(""""org.ekrich" % "sjavatime_sjs1_3" % "1.5.0"""") else Nil
-    s"libraryDependencies ++= Seq(${(dependencies ++ runtime).mkString(", ")})"
+    // Scastie reuses one JVM, where a second IOApp finds the runtime of the first shut down and hangs.
+    val fork = if (integration.id == "cats") "\nrun / fork := true" else ""
+    s"libraryDependencies ++= Seq(${(dependencies ++ runtime).mkString(", ")})$fork"
   }
 
   def scastieUrl(integration: UseIt.Integration, code: String): Either[String, String] =

@@ -81,10 +81,10 @@ For the channels v0.1.0 does not publish, or for a change that is not released y
 `0.1.1-SNAPSHOT`, so the snippets here name that version.
 
 You need Java 17+, sbt, Node and clang; Python and pre-commit for the hooks. One command builds
-the command line tools and puts the core and the sbt plugin where local builds find them:
+the command line tools and puts the core, the Java API and the sbt plugin where local builds find them:
 
 ```bash
-sbt cliNative/nativeLink cliJS/npmPackage web/bundle coreJVM/publishLocal coreJVM/publishM2 sbtPlugin/publishLocal
+sbt cliNative/nativeLink cliJS/npmPackage web/bundle coreJVM/publishLocal javaApi/publishLocal coreJVM/publishM2 javaApi/publishM2 sbtPlugin/publishLocal
 ```
 
 Scala Native's linker prints warnings about `.note.GNU-stack` marked `[error]`; the build still
