@@ -502,9 +502,9 @@ Until then, publish it from a checkout as the [README](../README.md#try-it-from-
 
 ```kotlin
 plugins {
-    id("eu.ww86.hocon-fmt") version "0.1.0"
+    id("eu.ww86.hocon-fmt") version "0.1.1-SNAPSHOT"
 }
-repositories { mavenCentral() } // the plugin resolves the formatter through the project
+repositories { mavenLocal(); mavenCentral() } // the plugin resolves the formatter through the project
 
 hoconFormatter {
     source.setFrom(fileTree("config") { include("**/*.conf") }) // default: *.conf and *.hocon under src
@@ -524,7 +524,7 @@ The plugin loads the Java API and its Scala runtime separately, so Mill 1.1.x ne
 
 ```scala
 //| mvnDeps:
-//| - eu.ww86::mill-hocon-fmt::0.1.0
+//| - eu.ww86::mill-hocon-fmt::0.1.1-SNAPSHOT
 package build
 
 import mill.*, javalib.*

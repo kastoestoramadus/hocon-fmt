@@ -87,7 +87,7 @@ object UseIt {
       },
       p(
         cls := "muted",
-        "v0.1.0 publishes the JVM core and the sbt 1.x and Maven plugins. Gradle, native binaries, npm, PyPI (pre-commit hooks), Mill and sbt 2 follow later; until their artifacts are published, run from a checkout."
+        "v0.1.0 publishes the JVM core, the cats-effect adapter, the command line, the Java API and the sbt 1.x and Maven plugins. Gradle, native binaries, npm, PyPI (pre-commit hooks), Mill and sbt 2 follow later; until their artifacts are published, run from a checkout."
       ),
       h3("Configure"),
       p(

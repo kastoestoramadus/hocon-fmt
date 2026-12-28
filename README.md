@@ -26,8 +26,8 @@ app {
 
 ## What v0.1.0 covers
 
-The first release is the JVM core and the sbt 1.x and Maven plugins. The Gradle plugin follows at
-the same version, once the Plugin Portal has accepted it. The sbt plugin for
+The first release is the JVM core, the cats-effect adapter, the command line, the Java API and the
+sbt 1.x and Maven plugins. The Gradle plugin follows at the same version, once the Plugin Portal has accepted it. The sbt plugin for
 sbt 2 is built and tested but published later, together with Native binaries, npm, PyPI and Mill. v0.1.0 ships
 with one rule for refusals: a file the formatter cannot parse, or cannot prove safe to write, is
 left alone. On 1,257 `.conf` files from 24 public repositories (measured on the JVM, 2026-12-26) it
