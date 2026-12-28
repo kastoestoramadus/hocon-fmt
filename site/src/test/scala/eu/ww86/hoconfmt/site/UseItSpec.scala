@@ -77,11 +77,17 @@ class UseItSpec extends munit.FunSuite {
     val _ = root.unmount()
   }
   test("only the APIs whose coordinates are on Maven Central run remotely") {
-    val runs = List("core" -> true, "cats" -> true, "zio" -> false, "scalajs" -> false)
-    runs.foreach { case (id, published) =>
+    val tabs = List(
+      ("core", true, true),
+      ("cats", true, true),
+      ("java", true, false), // published, but Scastie takes no Java
+      ("zio", false, false),
+      ("scalajs", false, false)
+    )
+    tabs.foreach { case (id, published, runs) =>
       val container = installed(s"#use-it-$id")
       val root      = render(container.asInstanceOf[dom.Element], UseIt())
-      assertEquals(named(container, "Run in Scastie").disabled.asInstanceOf[Boolean], !published, id)
+      assertEquals(named(container, "Run in Scastie").disabled.asInstanceOf[Boolean], !runs, id)
       assertEquals(container.textContent.asInstanceOf[String].contains(unpublished), !published, id)
       val _ = root.unmount()
     }
@@ -171,6 +177,13 @@ class UseItSpec extends munit.FunSuite {
     assertEquals(inputs.sbtConfigExtra.asInstanceOf[String], ScalaShowcase.buildConfig(core))
     assertEquals(inputs.target.Scala3.scalaVersion.asInstanceOf[String], "3.9.0")
     assert(ScalaShowcase.scastieUrl(core, "import $ivy.`x:y:1`").isLeft)
+  }
+
+  // Scastie runs programs in one JVM: a second cats-effect program there finds the runtime of the
+  // first one shut down and hangs until the 30-second limit.
+  test("the cats-effect build asks Scastie for a JVM of its own") {
+    val forks = UseIt.integrations.filter(i => ScalaShowcase.buildConfig(i).contains("run / fork := true")).map(_.id)
+    assertEquals(forks, List("cats"))
   }
 
   test("API edits survive selecting another integration") {
