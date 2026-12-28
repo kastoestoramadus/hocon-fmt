@@ -1,5 +1,6 @@
 package eu.ww86.hoconfmt.site
 
+import eu.ww86.hoconfmt.HoconFormatter
 import com.raquo.laminar.api.L.*
 import org.scalajs.dom
 import scala.scalajs.js
@@ -189,6 +190,35 @@ class UseItSpec extends munit.FunSuite {
   test("the cats-effect build asks Scastie for a JVM of its own") {
     val forks = UseIt.integrations.filter(i => ScalaShowcase.buildConfig(i).contains("run / fork := true")).map(_.id)
     assertEquals(forks, List("cats"))
+  }
+
+  // Scastie files what a forked run prints through sbt's log under the build output, which its console does not show.
+  test("what the forked cats-effect run prints reaches Scastie's console") {
+    val stdout = "run / outputStrategy := Some(StdoutOutput)"
+    val direct = UseIt.integrations.filter(i => ScalaShowcase.buildConfig(i).contains(stdout)).map(_.id)
+    assertEquals(direct, List("cats"))
+  }
+
+  test("every example formats a config of several lines, and visibly changes it") {
+    UseItExamples.snippets.foreach { case (id, code) =>
+      val config = code.split("\"\"\"", -1).lift(1).getOrElse(fail(s"$id has no config block"))
+      val lines  = config.linesIterator.filter(_.trim.nonEmpty).toList
+      assert(lines.size >= 4, s"$id: ${lines.size} lines")
+      val formatted = HoconFormatter.format(config).fold(error => fail(s"$id: $error"), identity)
+      assertNotEquals(formatted.linesIterator.map(_.trim).toList, lines.map(_.trim), id)
+    }
+  }
+
+  test("the run button stands out, above the editor, with the reason it is off next to it") {
+    val container = installed("#use-it-zio")
+    val root      = render(container.asInstanceOf[dom.Element], UseIt())
+    val button    = named(container, "Run in Scastie")
+    assertEquals(button.className.asInstanceOf[String], "run-scastie")
+    val text = container.textContent.asInstanceOf[String]
+    assert(text.indexOf("so Run in Scastie stays off") < text.indexOf("Scala code"), text)
+    val page = js.Dynamic.global.require("fs").readFileSync("site/src/main/resources/index.html", "utf8")
+    assert(page.asInstanceOf[String].contains("button.run-scastie:disabled"))
+    val _ = root.unmount()
   }
 
   test("API edits survive selecting another integration") {
