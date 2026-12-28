@@ -10,7 +10,7 @@ group = "eu.ww86"
 version = "0.1.1-SNAPSHOT"
 
 repositories {
-    // Until the core reaches Maven Central, `sbt coreJVM/publishM2` is what puts it here.
+    // A development version is not on Maven Central, so `sbt coreJVM/publishM2` is what puts it here.
     mavenLocal()
     mavenCentral()
 }
