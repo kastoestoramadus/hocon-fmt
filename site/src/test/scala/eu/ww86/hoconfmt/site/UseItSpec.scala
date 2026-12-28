@@ -191,6 +191,13 @@ class UseItSpec extends munit.FunSuite {
     assertEquals(forks, List("cats"))
   }
 
+  // Scastie files what a forked run prints through sbt's log under the build output, which its console does not show.
+  test("what the forked cats-effect run prints reaches Scastie's console") {
+    val stdout = "run / outputStrategy := Some(StdoutOutput)"
+    val direct = UseIt.integrations.filter(i => ScalaShowcase.buildConfig(i).contains(stdout)).map(_.id)
+    assertEquals(direct, List("cats"))
+  }
+
   test("API edits survive selecting another integration") {
     val container = installed("#use-it-core")
     val root      = render(container.asInstanceOf[dom.Element], UseIt())
