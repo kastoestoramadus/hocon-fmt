@@ -187,4 +187,5 @@ sbt test                    # core, cats and CLI on JVM, Scala.js and Native, pl
 The plugins build on their own; [AGENTS.md](AGENTS.md) lists every command. [Tests](docs/testing.md)
 describes the suites. Contributors and coding agents: start with [AGENTS.md](AGENTS.md).
 
-Licensed [GPL-3.0](LICENSE).
+Licensed [Apache-2.0](LICENSE) after v0.1.0; v0.1.0 itself is GPL-3.0. Packages that contain sconfig carry its
+notice in [NOTICE](NOTICE).

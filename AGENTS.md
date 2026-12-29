@@ -2,7 +2,7 @@
 
 A formatter for HOCON files, meant to run as a pre-commit hook, a CLI and a build-tool plugin, so
 `--check`, exit codes and "never write a broken file" are part of the product. Scala 3 core on
-sconfig, cross-built for the JVM, Scala.js and Scala Native. GPL-3.0.
+sconfig, cross-built for the JVM, Scala.js and Scala Native. Apache-2.0.
 
 ## Commands
 

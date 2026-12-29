@@ -20,6 +20,7 @@ from pathlib import Path
 NAME = "hocon-fmt"
 DISTRIBUTION = NAME.replace("-", "_")
 README = Path(__file__).with_name("README.md")
+REPOSITORY = Path(__file__).parent.parent
 
 
 def pep440(version: str) -> str:
@@ -57,7 +58,7 @@ def build(binary_path: Path, version: str, tag: str, out: Path) -> Path:
             f"Version: {version}\n"
             "Summary: Formats HOCON configuration files, or checks that they are formatted.\n"
             "Project-URL: Homepage, https://github.com/kastoestoramadus/hocon-fmt\n"
-            "License: GPL-3.0-only\n"
+            "License: Apache-2.0\n"
             "Requires-Python: >=3.8\n"
             "Description-Content-Type: text/markdown\n"
             "\n" + README.read_text()
@@ -68,6 +69,7 @@ def build(binary_path: Path, version: str, tag: str, out: Path) -> Path:
             "Root-Is-Purelib: false\n"
             f"Tag: py3-none-{tag}\n"
         ).encode(),
+        **{f"{dist_info}/{name}": (REPOSITORY / name).read_bytes() for name in ("LICENSE", "NOTICE")},
     }
     record_path = f"{dist_info}/RECORD"
     record = "\n".join([record_line(p, c) for p, c in files.items()] + [f"{record_path},,"]) + "\n"

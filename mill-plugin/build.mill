@@ -83,7 +83,7 @@ object `package` extends ScalaModule, PublishModule {
     description = "Formats HOCON configuration files, or fails the build when they are not formatted.",
     organization = "eu.ww86",
     url = "https://github.com/kastoestoramadus/hocon-fmt",
-    licenses = Seq(License.`GPL-3.0-only`),
+    licenses = Seq(License.`Apache-2.0`),
     versionControl = VersionControl.github("kastoestoramadus", "hocon-fmt"),
     developers = Seq(Developer("kastoestoramadus", "Waldemar Wosinski", "https://github.com/kastoestoramadus"))
   )

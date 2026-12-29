@@ -54,7 +54,7 @@ ThisBuild / scalacOptions ++= {
 ThisBuild / organization     := "eu.ww86"
 ThisBuild / organizationName := "kastoestoramadus"
 ThisBuild / homepage         := Some(url("https://github.com/kastoestoramadus/hocon-fmt"))
-ThisBuild / licenses         := Seq("GPL-3.0" -> url("https://www.gnu.org/licenses/gpl-3.0.html"))
+ThisBuild / licenses         := Seq("Apache-2.0" -> url("https://www.apache.org/licenses/LICENSE-2.0"))
 ThisBuild / scmInfo          := Some(
   ScmInfo(
     url("https://github.com/kastoestoramadus/hocon-fmt"),
@@ -379,6 +379,7 @@ cliJS / npmPackage := {
   val cli = staging / "hocon-fmt.js"
   IO.write(cli, "#!/usr/bin/env node\n" + IO.read(linked))
   cli.setExecutable(true)
+  Seq("LICENSE", "NOTICE").foreach(name => IO.copyFile(file(name), staging / name))
   val manifest = staging / "package.json"
   IO.write(manifest, IO.read(manifest).replace(""""version": "0.0.0"""", s""""version": "${version.value}""""))
   staging
@@ -438,7 +439,9 @@ lazy val web = project
       val script = target.value / "bundle" / "hocon-fmt.js"
       // The source map is not shipped, so neither is the comment that points to it.
       val code = IO.readLines(linked).filterNot(_.startsWith("//# sourceMappingURL=")).mkString("\n")
-      IO.write(script, s"/*! hocon-fmt ${version.value} | GPL-3.0 | ${homepage.value.get} */\n$code\n")
+      IO.write(script, s"/*! hocon-fmt ${version.value} | Apache-2.0, contains sconfig: see NOTICE | ${homepage.value.get} */\n$code\n")
+      val repository = (LocalRootProject / baseDirectory).value
+      Seq("LICENSE", "NOTICE").foreach(name => IO.copyFile(repository / name, script.getParentFile / name))
       script
     }
   )

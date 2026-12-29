@@ -1,5 +1,17 @@
-The inputs in examples/showcase are authored for hocon-fmt under GPL-3.0,
-except examples/showcase/04-library-file/input.conf, a verbatim excerpt of
+hocon-fmt
+Copyright 2026 Waldemar Wosinski
+Licensed under the Apache License, Version 2.0.
+
+The command line binaries, the Python wheel, the npm package, the web script and
+the project page contain sconfig (https://github.com/ekrich/sconfig), under
+Apache-2.0:
+
+Copyright (c) 2011-2016 Typesafe Inc.
+Copyright (c) 2016-2018 Lightbend Inc. (formerly Typesafe Inc.)
+Copyright (c) 2018-2026 Eric K Richardson
+
+The inputs in examples/showcase are authored for hocon-fmt, except
+examples/showcase/04-library-file/input.conf, a verbatim excerpt of
 Apache Pekko actor/src/main/resources/reference.conf (first 11 lines) at
 1dd51690af2fdb317fec4241cd476c83aac4e768, under Apache-2.0.
 Its formatted derivatives and the embedded site fixture retain that licence.
