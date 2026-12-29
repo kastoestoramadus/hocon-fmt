@@ -20,6 +20,20 @@ python3 "$root/python/build_wheel.py" --binary "$root/cli/.native/target/scala-3
 wheel=$(ls "$work"/hocon_fmt-*.whl)
 tarball="$work/$(npm pack --silent --pack-destination "$work" "$root/cli/.js/target/npm-package")"
 
+# Both packages carry sconfig compiled in, and its Apache-2.0 licence travels with every copy.
+for package in "$wheel" "$tarball"; do
+  mkdir "$work/unpacked"
+  case $package in
+    *.whl) python3 -m zipfile -e "$package" "$work/unpacked" ;;
+    *) tar -xzf "$package" -C "$work/unpacked" ;;
+  esac
+  for file in LICENSE NOTICE; do
+    packed=$(find "$work/unpacked" -name "$file")
+    [ -n "$packed" ] && cmp -s "$packed" "$root/$file" || fail "$(basename "$package") lacks $file"
+  done
+  rm -r "$work/unpacked"
+done
+
 consumer="$work/consumer"
 mkdir -p "$consumer" && cd "$consumer"
 git init -q
