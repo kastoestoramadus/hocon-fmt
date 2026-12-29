@@ -16,7 +16,7 @@
 - Keep few options, avoid ranges/extension plugins, and re-run this ledger before every release.
 
 Probes labelled `GPL-3.0-only` or "project GPL-3.0" were written for hocon-fmt before it moved to
-Apache-2.0 and are under Apache-2.0 now; the labels stay because the ledger hashes its inputs.
+Apache-2.0 and are under Apache-2.0 now; the labels stay as recorded.
 
 ## Invariants first
 
