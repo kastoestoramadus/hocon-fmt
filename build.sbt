@@ -439,7 +439,10 @@ lazy val web = project
       val script = target.value / "bundle" / "hocon-fmt.js"
       // The source map is not shipped, so neither is the comment that points to it.
       val code = IO.readLines(linked).filterNot(_.startsWith("//# sourceMappingURL=")).mkString("\n")
-      IO.write(script, s"/*! hocon-fmt ${version.value} | Apache-2.0, contains sconfig: see NOTICE | ${homepage.value.get} */\n$code\n")
+      IO.write(
+        script,
+        s"/*! hocon-fmt ${version.value} | Apache-2.0, contains sconfig: see NOTICE | ${homepage.value.get} */\n$code\n"
+      )
       val repository = (LocalRootProject / baseDirectory).value
       Seq("LICENSE", "NOTICE").foreach(name => IO.copyFile(repository / name, script.getParentFile / name))
       script
