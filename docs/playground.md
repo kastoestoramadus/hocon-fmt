@@ -39,7 +39,7 @@ script; every GitHub release carries `hocon-fmt.js`.
    and the state line ("as of …"), from the shipped snapshot refreshed live where
    GitHub answers; see [site](site.md#the-snapshot-and-the-live-refresh).
 5. **Footer**: the version from BuildInfo, the source at the matching tag (the repository root
-   while the version is a SNAPSHOT), GPL-3.0, and a link to [ww86.eu](https://ww86.eu).
+   while the version is a SNAPSHOT), Apache-2.0, and a link to [ww86.eu](https://ww86.eu).
 
 The ww86.eu page rules apply: relative links within the site, English copy, `lang` and a meta
 description, and it must work from `file://`.

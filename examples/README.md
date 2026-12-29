@@ -14,7 +14,7 @@ keeping them out of the published core artifacts.
 
 See [the schema and testing contract](../docs/testing.md#shared-examples).
 
-The six showcase stories are authored here under GPL-3.0 except `04-library-file`,
+The six showcase stories are authored here under Apache-2.0 except `04-library-file`,
 which contains the first eleven lines of Apache Pekko's reference.conf verbatim.
 Its `source` pins the URL, commit SHA and Apache-2.0 licence; see [NOTICE](../NOTICE)
 and [the licence](licences/Apache-2.0.txt). Both the original input and its formatted

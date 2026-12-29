@@ -96,7 +96,7 @@ object Page {
       span(s"hocon-fmt $version · "),
       a(href := source, "source"),
       " · ",
-      a(href := s"${Repo.url}/blob/main/LICENSE", "GPL-3.0"),
+      a(href := s"${Repo.url}/blob/main/LICENSE", "Apache-2.0"),
       " · ",
       a(href := "https://ww86.eu", "ww86.eu")
     )

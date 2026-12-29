@@ -8,11 +8,11 @@
     "type": "git",
     "url": "git+https://github.com/kastoestoramadus/hocon-fmt.git"
   },
-  "license": "GPL-3.0-only",
+  "license": "Apache-2.0",
   "bin": {
     "hocon-fmt": "hocon-fmt.js"
   },
-  "files": ["hocon-fmt.js"],
+  "files": ["hocon-fmt.js", "LICENSE", "NOTICE"],
   "engines": {
     "node": ">=18"
   }

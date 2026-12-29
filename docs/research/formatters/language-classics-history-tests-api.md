@@ -24,7 +24,7 @@ or commit message, the section says so; PR links for ruff are `.../pull/<n>` for
 GitHub's API was rate-limited for most of this pass, so the clones are the primary evidence and
 "unverified" marks what could not be confirmed live. Nothing was executed: these toolchains are
 not installed here, so behaviour claims come from code and tests, not runs. **No test text was
-copied**: every HOCON rendering in the tables is written for this file. hocon-fmt is GPL-3.0;
+copied**: every HOCON rendering in the tables is written for this file. hocon-fmt is Apache-2.0 (GPL-3.0 up to v0.1.0);
 the licences of the mined test sources — gofmt BSD-3-Clause, rustfmt MIT OR Apache-2.0, Black
 MIT, ruff MIT, scalafmt Apache-2.0, google-java-format Apache-2.0 (its `-diff.py` LLVM/UIUC),
 clang-format Apache-2.0 WITH LLVM-exception — permit reading for ideas only.
