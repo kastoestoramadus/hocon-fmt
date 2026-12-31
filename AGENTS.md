@@ -109,14 +109,9 @@ Details and the reasons behind them: [docs/architecture.md](docs/architecture.md
   the top of its body: one linear stack, so no PR conflicts with the one below it. Merge bottom
   first (GitHub retargets the next one); fixes in a middle PR are merged upward, never rebased and
   force-pushed.
-- Attribution names the model, its effort and the tool it ran in, never a bare tool name: the model id and
-  effort as given by whoever launched the agent (effort `l`, `m`, `h`, `xh` or `max`; `?` if not given). A
-  commit has no `Co-Authored-By` trailer for an AI; its message body ends with
-  `Helped by: <model-id>/<effort> by <tool>` (the same exact configuration, one line per helper, for
-  meta-analysis; older commits keep `Co-Authored-By` or `AI assistance:`). A PR body ends
-  with an attribution block: `Generated with <model-id>/<effort> through <tool>` (the tool may be a link), then
-  one line per later pass in the same form, `Revised by …` for whoever changed the PR and `Reviewed by …` for
-  each review, e.g. `Reviewed by deepseek-flash/h through ZCode`; whoever relays a review adds its line.
+- The format is the owner's one standard for every repository: `agent-instructions/conventions/github.json`; `gh-write` writes it and
+  `.github/gate/` checks a copy of it. In short: a PR ends `Generated with <model-id>/<effort>`, then `Reviewed by a/h and b/max` and
+  `Revised by c/m` where they apply; a commit ends with the trailer `AI: <model-id>/<effort>` and has no `Co-Authored-By:` for an AI.
 - Every merged improvement gets a new file in [docs/improvement-log/](docs/improvement-log/) —
   never an edit to another entry's file — with what to look at again before a release.
 - Names follow [docs/naming.md](docs/naming.md); a new artifact, package, id or command is checked
