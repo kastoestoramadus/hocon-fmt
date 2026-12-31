@@ -36,6 +36,10 @@ from typing import Any
 COAUTHOR_TRAILER = re.compile(r"\s*co-authored-by:[ \t]*(.+?)\s*", re.I)
 MODEL_ID = r"[A-Za-z0-9][A-Za-z0-9._-]*"
 OLD_MODEL_ID = r"[^/\s()]+"  # published footers of the older form named ids such as `qwen3:32b`
+def script_footer_patterns(data: Any) -> list[re.Pattern[str]]:
+    """The script footers of the names in the conventions' pr_scripts (none without the key)."""
+    return [re.compile(rf"Pushed by: script {re.escape(str(name))} \(no model\)")
+            for name in data.get("pr_scripts", [])]
 SITE_ENV = "PR_SITE_HOST"
 EVENT_ENV = "PR_EVENT"
 
@@ -130,8 +134,9 @@ def problems(pr: dict[str, Any], conventions_path: Path, site_host: str | None =
              event: str | None = None) -> list[str]:
     """The verdicts of the gate: `refused:` lines fail the check, `note:` lines do not."""
     data = load_conventions(conventions_path)
+    script_footers = script_footer_patterns(data)
     generated = [template_pattern(data, str(data["pr_footer_template"])),
-                 new_generated_pattern(data), old_generated_pattern(data)]
+                 new_generated_pattern(data), old_generated_pattern(data), *script_footers]
     reviewed = [template_pattern(data, str(data["reviewed_by_template"])),
                 re.compile(rf"Reviewed by {pairs_pattern(data)}")]
     revised = [template_pattern(data, str(data["revised_by_template"])),
@@ -184,6 +189,7 @@ def problems(pr: dict[str, Any], conventions_path: Path, site_host: str | None =
         hint = template.replace("{pairs}", "<model-id>/<effort>")
         pair = rf"{MODEL_ID}/(?:{'|'.join(map(re.escape, [*data['efforts'], 'unknown', 'unknown-effort']))})"
         has_ai = any(re.fullmatch(rf"{re.escape(key)}[ \t]*:[ \t]*{pair}(?:,{pair})*[ \t]*", line, re.I) is not None
+                     or any(pattern.fullmatch(line) is not None for pattern in script_footers)
                      for line in message.splitlines())
         if "Helped by:" not in message and "AI assistance:" not in message and not has_ai:
             verdicts.append(f"note: commit {oid} has no `{hint}` trailer (owner convention)")

@@ -1,6 +1,5 @@
 {
-  "version": 1,
-  "comment": "The one file that holds the GitHub write convention (owner.md 'Pull requests and code' and 'Attribution'). Read by bin/gh-write and by ~/.claude/hooks/guard.py; edit here, never in a tool.",
+  "comment": "Generated from agent-instructions conventions/github.json by gate-copies; do not edit here",
   "assistants": {
     "zcode": "ZCode",
     "claude-code": "[Claude Code](https://claude.com/claude-code)",
@@ -16,36 +15,15 @@
     "max",
     "fast"
   ],
-  "trunk_extras": [
-    "release/*",
-    "gh-pages"
-  ],
   "pr_footer_template": "Generated with {pairs}",
   "commit_ai_template": "AI: {pairs}",
   "reviewed_by_template": "Reviewed by {pairs}",
   "revised_by_template": "Revised by {pairs}",
   "tldr_prefix": "**TLDR:**",
-  "model_aliases": {
-    "claude-opus-5-5": "opus-5.5",
-    "claude-opus-5-6": "opus-5.6",
-    "claude-sonnet-5-6": "sonnet-5.6",
-    "claude-sonnet-5-5": "sonnet-5.5",
-    "claude-haiku-5-5": "haiku-5.5",
-    "claude-fable-5-2": "fable-5.2"
-  },
   "human_coauthors": [],
-  "own_orgs": [
-    "ww86-ai"
+  "pr_scripts": [
+    "gate-copies"
   ],
-  "own_accounts": [
-    "kastoestoramadus"
-  ],
-  "scripts": [
-    "oss-publish",
-    "vault-backup"
-  ],
-  "script_effort": "none",
-  "script_pushed_by_template": "Pushed by: script {script} (no model)",
   "forbidden": {
     "trailers": [
       "co-authored-by:.*(claude|anthropic|openai|codex|gpt|glm|zcode|deepseek)"
@@ -55,95 +33,5 @@
       "^🤖 .*claude code",
       "^🤖"
     ]
-  },
-  "non_english": {
-    "diacritics": [
-      "ą",
-      "ć",
-      "ę",
-      "ł",
-      "ń",
-      "ó",
-      "ś",
-      "ź",
-      "ż"
-    ],
-    "words": [
-      "się",
-      "oraz",
-      "który",
-      "która",
-      "które",
-      "przez",
-      "został",
-      "została",
-      "zostały",
-      "powinien",
-      "powinna",
-      "zrobić",
-      "robimy",
-      "mamy",
-      "jest"
-    ]
-  },
-  "families": {
-    "glm": [
-      "glm",
-      "zhipu"
-    ],
-    "deepseek": [
-      "deepseek"
-    ],
-    "codex": [
-      "codex",
-      "gpt",
-      "openai",
-      "sol",
-      "luna"
-    ],
-    "qwen": [
-      "qwen",
-      "qwen3",
-      "qwen4"
-    ],
-    "claude": [
-      "claude",
-      "anthropic",
-      "opus",
-      "sonnet",
-      "haiku",
-      "fable",
-      "astra"
-    ],
-    "minimax": [
-      "minimax"
-    ],
-    "muse": [
-      "muse",
-      "ember"
-    ],
-    "gemini": [
-      "gemini"
-    ]
-  },
-  "repo_list_limit": 100,
-  "branch_policy": {
-    "prefixes": [
-      "idle/",
-      "review/",
-      "land/",
-      "fix/",
-      "intake/",
-      "merge/",
-      "integration/",
-      "scratch/",
-      "task/"
-    ],
-    "ttl_days": 14,
-    "registry_path": "state/branch-registry.jsonl",
-    "repo_list_limit": 100
-  },
-  "strict_merge_repos": [
-    "kastoestoramadus/hocon-fmt"
-  ]
+  }
 }
