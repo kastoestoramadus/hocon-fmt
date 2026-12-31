@@ -3,7 +3,7 @@
 #   mkdir -p .github/workflows .github/gate
 #   cp github-gate/pr-conventions.yml  <repo>/.github/workflows/pr-conventions.yml
 #   cp github-gate/check-pr.py         <repo>/.github/gate/check-pr.py
-#   cp conventions/github.json         <repo>/.github/gate/github.json --event "$PR_EVENT"
+#   cp conventions/github.json         <repo>/.github/gate/github.json
 # agent-instructions is private, so each repo carries its own copy; the copies are refreshed
 # by the same snippet (one cp per repo), conventions stay authored in one file.
 name: pr-conventions
