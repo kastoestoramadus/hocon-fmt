@@ -35,6 +35,7 @@ from typing import Any
 
 COAUTHOR_TRAILER = re.compile(r"\s*co-authored-by:[ \t]*(.+?)\s*", re.I)
 MODEL_ID = r"[A-Za-z0-9][A-Za-z0-9._-]*"
+OLD_MODEL_ID = r"[^/\s()]+"  # published footers of the older form named ids such as `qwen3:32b`
 SITE_ENV = "PR_SITE_HOST"
 EVENT_ENV = "PR_EVENT"
 
@@ -43,8 +44,8 @@ def load_conventions(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))  # the maintained JSON file is the boundary
 
 
-def pair_pattern(data: Any) -> str:
-    return MODEL_ID + r"/(?:" + "|".join(map(re.escape, data["efforts"])) + ")"
+def pair_pattern(data: Any, model_id: str = MODEL_ID) -> str:
+    return model_id + r"/(?:" + "|".join(map(re.escape, data["efforts"])) + ")"
 
 def pairs_pattern(data: Any) -> str:
     pair = pair_pattern(data)
@@ -66,7 +67,11 @@ def template_pattern(data: Any, template: str) -> re.Pattern[str]:
 def old_generated_pattern(data: Any) -> re.Pattern[str]:
     """The older `Generated with <model>/<effort> through <assistant>` line, read for ever."""
     assistants = "|".join(map(re.escape, data["assistants"].values()))
-    return re.compile(rf"Generated with {pair_pattern(data)} through (?:{assistants})")
+    return re.compile(rf"Generated with {pair_pattern(data, OLD_MODEL_ID)} through (?:{assistants})")
+
+def old_pass_pattern(data: Any) -> re.Pattern[str]:
+    """One older `Reviewed by` / `Revised by` line."""
+    return re.compile(rf"(?:Reviewed|Revised) by {pair_pattern(data, OLD_MODEL_ID)}")
 
 def new_generated_pattern(data: Any) -> re.Pattern[str]:
     return re.compile(rf"Generated with {pairs_pattern(data)}")
@@ -143,13 +148,13 @@ def problems(pr: dict[str, Any], conventions_path: Path, site_host: str | None =
     opened_empty = act == "opened" and not body.strip() and not is_draft
     if not opened_empty:
         block = list(body_lines)  # the footer block gh-write builds may end in Reviewed/Revised lines
-        passes = reviewed + revised
+        passes = [*reviewed, *revised, old_pass_pattern(data)]
         while block and any(p.fullmatch(block[-1]) for p in passes):
             block.pop()
         if not block or not any(g.fullmatch(block[-1]) for g in generated):
             verdicts.append(
                 f"refused: the PR body footer is missing or malformed; the body must end with "
-                f"`{data['pr_footer_template']}` in the compact form "
+                f"`{str(data['pr_footer_template']).replace('{pairs}', '<model-id>/<effort>')}` "
                 f"(bin/gh-write appends it; `gh pr edit` alone does not)"
             )
         for pattern in forbidden_lines:
