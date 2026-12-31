@@ -111,7 +111,7 @@ Details and the reasons behind them: [docs/architecture.md](docs/architecture.md
   force-pushed.
 - The format is the owner's one standard for every repository: `agent-instructions/conventions/github.json`; `gh-write` writes it and
   `.github/gate/` checks a copy of it. In short: a PR ends `Generated with <model-id>/<effort>`, then `Reviewed by a/h and b/max` and
-  `Revised by c/m` where they apply; a commit ends with the trailer `AI: <model-id>/<effort>` and has no `Co-Authored-By:` for an AI.
+  `Revised by c/m` where they apply; a commit ends with the trailer `AI: a/h,b/max` (comma, no spaces) and has no `Co-Authored-By:` for an AI.
 - Every merged improvement gets a new file in [docs/improvement-log/](docs/improvement-log/) —
   never an edit to another entry's file — with what to look at again before a release.
 - Names follow [docs/naming.md](docs/naming.md); a new artifact, package, id or command is checked

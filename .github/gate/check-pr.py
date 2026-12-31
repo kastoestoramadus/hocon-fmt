@@ -12,7 +12,7 @@ The older `Generated with {model}/{effort} through {assistant}` form is accepted
 Missing **TLDR:** and a commit without an attribution line are printed as notes,
 not refusals, because the owner's own commits and small PRs carry none. `gh pr view --json
 commits` names no parents (measured 2026-11-15), so no commit is exempt for a `Merge ` subject:
-a real merge commit only earns the `Helped by:` note, never a refusal.
+a real merge commit only earns the attribution note, never a refusal.
 
 Task 3171 adds the preview-link rule: the body of a PR must name the preview link of that
 PR, `https://<site host>/preview/pr-<its own number>/`. The site host is an argument
@@ -21,7 +21,7 @@ that does not wire it keeps the old behaviour. The event action is `--event` (or
 the open-time state of a non-draft PR is legal (the body has no link yet, and an empty body at
 open time is legal), every other event demands the link, a draft is judged when it becomes
 ready for review, and a fork or a Dependabot PR gets no preview build and is skipped with one
-printed reason. A link that names another PR's number is refused on every event.
+printed reason. A body whose links name only other PRs' numbers is refused on every event.
 """
 from __future__ import annotations
 
@@ -71,7 +71,8 @@ def old_generated_pattern(data: Any) -> re.Pattern[str]:
 
 def old_pass_pattern(data: Any) -> re.Pattern[str]:
     """One older `Reviewed by` / `Revised by` line."""
-    return re.compile(rf"(?:Reviewed|Revised) by {pair_pattern(data, OLD_MODEL_ID)}")
+    assistants = "|".join(map(re.escape, data["assistants"].values()))
+    return re.compile(rf"(?:Reviewed|Revised) by {pair_pattern(data, OLD_MODEL_ID)}(?: through (?:{assistants}))?")
 
 def new_generated_pattern(data: Any) -> re.Pattern[str]:
     return re.compile(rf"Generated with {pairs_pattern(data)}")
@@ -138,7 +139,7 @@ def problems(pr: dict[str, Any], conventions_path: Path, site_host: str | None =
     forbidden_lines = [re.compile(p, re.I) for p in data["forbidden"]["lines"]]
     forbidden_trailers = [re.compile(p, re.I) for p in data["forbidden"]["trailers"]]
     verdicts: list[str] = []
-    host = site_host if site_host is not None else (os.environ.get(SITE_ENV, "").strip() or None)
+    host = (site_host.strip() or None) if site_host is not None else (os.environ.get(SITE_ENV, "").strip() or None)
     act = event if event is not None else (os.environ.get(EVENT_ENV, "").strip() or "edited")
     body = str(pr.get("body", ""))
     is_draft = bool(pr.get("isDraft"))
@@ -181,7 +182,8 @@ def problems(pr: dict[str, Any], conventions_path: Path, site_host: str | None =
         template = str(data.get("commit_ai_template", "AI: {pairs}"))
         key = template.partition("{pairs}")[0].split(":", 1)[0].strip().lower() or "ai"
         hint = template.replace("{pairs}", "<model-id>/<effort>")
-        has_ai = any(re.match(rf"^[ \t]*{re.escape(key)}[ \t]*:", line, re.I) is not None
+        pair = rf"{MODEL_ID}/(?:{'|'.join(map(re.escape, [*data['efforts'], 'unknown', 'unknown-effort']))})"
+        has_ai = any(re.fullmatch(rf"{re.escape(key)}[ \t]*:[ \t]*{pair}(?:,{pair})*[ \t]*", line, re.I) is not None
                      for line in message.splitlines())
         if "Helped by:" not in message and "AI assistance:" not in message and not has_ai:
             verdicts.append(f"note: commit {oid} has no `{hint}` trailer (owner convention)")
