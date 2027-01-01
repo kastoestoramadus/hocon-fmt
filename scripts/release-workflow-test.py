@@ -943,7 +943,10 @@ class ReleaseWorkflowTest(unittest.TestCase):
         # with CI's heap) without secrets or a swallowed failure.
         jobs = yaml.safe_load(WORKFLOW)['jobs']
         self.assertIn('tests', jobs)
-        for name in ('central', 'native', 'npm', 'web', 'release'):
+        # Every other job, so that one added later cannot publish past a red suite.
+        gated = [name for name in jobs if name not in ('version', 'tests')]
+        self.assertLessEqual({'central', 'native', 'npm', 'web', 'release'}, set(gated))
+        for name in gated:
             with self.subTest(job=name):
                 needs = jobs[name].get('needs', [])
                 if isinstance(needs, str):
