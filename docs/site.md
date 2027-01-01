@@ -14,9 +14,14 @@ plan in [playground](playground.md); the `web` module and its script are unchang
 17.2.1, the latest stable for `_sjs1_3`, renders it; sjavatime supplies the `java.time` sconfig
 needs, the way `web` does.
 
-`sbt site/build` links the app with fullOpt and writes six files:
+`sbt site/build` links the app with fullOpt and writes seven files:
 
-- `index.html` — the markup and every style; no web fonts, no CDNs, no analytics.
+- `index.html` — the markup and every style; no web fonts, no CDNs, no analytics. It carries the
+  W3C TDM reservation (`meta tdm-reservation=1`): the site opts out of text-and-data mining and
+  AI training.
+- `robots.txt` — general traffic and search engines stay allowed; the known AI and training
+  crawlers (GPTBot, ChatGPT-User, CCBot, ClaudeBot, Claude-User, Google-Extended, Bytespider,
+  Amazonbot, meta-externalagent) are disallowed site-wide.
 - `main.js` — one classic script, not an ES module, so a `<script>` tag loads it from `file://`.
 - `CNAME` — `hocon-fmt.ww86.eu`, for Pages.
 - `NOTICE` and `Apache-2.0.txt` — attribution and licence for the embedded Pekko excerpt.
