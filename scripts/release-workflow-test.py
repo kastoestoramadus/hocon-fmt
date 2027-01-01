@@ -718,7 +718,7 @@ class ReleaseWorkflowTest(unittest.TestCase):
     def test_ancestry_wiring(self):
         checkout = next(s for s in steps('version') if 'uses: actions/checkout@' in s)
         self.assertIn('fetch-depth: 0', checkout)
-        self.assertIn('needs: version', job('central'))
+        self.assertIn('needs: [version, tests]', job('central'))
 
     def test_guards_cannot_be_skipped_or_ignored(self):
         for name, title in (('version', "Tag is on main's history"),
@@ -934,8 +934,27 @@ class ReleaseWorkflowTest(unittest.TestCase):
         for title in ('Upload, sbt', 'Upload, Maven', 'Upload, Gradle', 'Upload, Mill'):
             self.assertLess(ordered.index(preflight), ordered.index(step('central', title)))
         for name in ('native', 'npm', 'web'):
-            self.assertIn('needs: [version, central]', job(name))
-        self.assertIn('needs: [version, native, web, central]', job('release'))
+            self.assertIn('needs: [version, central, tests]', job(name))
+        self.assertIn('needs: [version, native, web, central, tests]', job('release'))
+
+    def test_publishing_jobs_wait_for_the_test_job(self):
+        # A red suite must stop every channel: each publishing job needs the
+        # test job directly, and the test job runs the CI suite (`sbt test`,
+        # with CI's heap) without secrets or a swallowed failure.
+        jobs = yaml.safe_load(WORKFLOW)['jobs']
+        self.assertIn('tests', jobs)
+        for name in ('central', 'native', 'npm', 'web', 'release'):
+            with self.subTest(job=name):
+                needs = jobs[name].get('needs', [])
+                if isinstance(needs, str):
+                    needs = [needs]
+                self.assertIn('tests', needs)
+        source = job('tests')
+        runs = [s.get('run', '') for s in jobs['tests'].get('steps', [])]
+        self.assertIn('sbt test', runs)
+        self.assertIn('SBT_OPTS: -Xmx4g', source)
+        self.assertNotIn('secrets.', source)
+        self.assertNotIn('continue-on-error', source)
 
     def test_sbt_upload_selection_shell(self):
         for selected, expected in (('core', ('coreJVM', 'catsJVM', 'cliJVM', 'javaApi')),
