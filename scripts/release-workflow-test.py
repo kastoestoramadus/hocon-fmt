@@ -955,6 +955,9 @@ class ReleaseWorkflowTest(unittest.TestCase):
                 # Any status function in `if` replaces the implicit success().
                 condition = str(jobs[name].get('if', ''))
                 self.assertNotRegex(condition, r'(?i)\b(always|success|failure|cancelled)\s*\(')
+        # The jobs that run before the suite is green get no write grant, however spelled.
+        for name in ('version', 'tests'):
+            self.assertNotIn('write', str(jobs[name].get('permissions', '')))
         # A skipped job or step would report success without testing.
         self.assertNotIn('if', jobs['tests'])
         for step_ in jobs['tests'].get('steps', []):
