@@ -949,10 +949,9 @@ class ReleaseWorkflowTest(unittest.TestCase):
                 if isinstance(needs, str):
                     needs = [needs]
                 self.assertIn('tests', needs)
-                # A status function in `if` would replace the implicit success().
+                # Any status function in `if` replaces the implicit success().
                 condition = str(jobs[name].get('if', ''))
-                for function in ('always(', 'cancelled(', 'failure('):
-                    self.assertNotIn(function, condition)
+                self.assertNotRegex(condition, r'(?i)\b(always|success|failure|cancelled)\s*\(')
         # A skipped job or step would report success without testing.
         self.assertNotIn('if', jobs['tests'])
         for step_ in jobs['tests'].get('steps', []):
