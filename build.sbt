@@ -455,7 +455,9 @@ lazy val web = project
   * in between. Not published; see docs/site.md.
   */
 val build =
-  taskKey[File]("Assembles the Pages output into site/target/site: index.html, the optimised script, CNAME, .nojekyll.")
+  taskKey[File](
+    "Assembles the Pages output into site/target/site: index.html, robots.txt, the optimised script, CNAME, .nojekyll."
+  )
 
 lazy val site = project
   .in(file("site"))
@@ -506,12 +508,14 @@ lazy val site = project
       IO.write(out / "main.js", code)
       val index = (Compile / resources).value.find(_.getName == "index.html")
       IO.copyFile(index.getOrElse(sys.error("site resources are missing index.html")), out / "index.html")
+      val robots = (Compile / resources).value.find(_.getName == "robots.txt")
+      IO.copyFile(robots.getOrElse(sys.error("site resources are missing robots.txt")), out / "robots.txt")
       val repository = (LocalRootProject / baseDirectory).value
       IO.copyFile(repository / "NOTICE", out / "NOTICE")
       IO.copyFile(repository / "examples" / "licences" / "Apache-2.0.txt", out / "Apache-2.0.txt")
       IO.write(out / "CNAME", "hocon-fmt.ww86.eu\n")
       // A Pages branch is served through Jekyll unless it is told not to; nothing here wants a
-      // preprocessor, and this keeps the three files above byte for byte.
+      // preprocessor, and this keeps the copied files above byte for byte.
       IO.write(out / ".nojekyll", "")
       out
     }
